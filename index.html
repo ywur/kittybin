@@ -6,7 +6,6 @@
 <title>KittyBin</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-/* ===================== RESET & VARS ===================== */
 *{margin:0;padding:0;box-sizing:border-box}
 :root{
   --bg:#0f0f0f;--bg2:#161616;--bg3:#1c1c1c;--bg4:#232323;
@@ -22,8 +21,7 @@ a:hover{color:var(--accent-h);text-decoration:underline}
 input,select,textarea{
   background:var(--bg3);border:1px solid var(--border2);
   color:var(--text);font-family:var(--f);font-size:12px;
-  padding:6px 9px;outline:none;border-radius:2px;
-  transition:border-color .15s;
+  padding:6px 9px;outline:none;border-radius:2px;transition:border-color .15s;
 }
 input:focus,select:focus,textarea:focus{border-color:var(--accent)}
 select option{background:var(--bg2)}
@@ -33,20 +31,11 @@ button{cursor:pointer;font-family:var(--f);font-size:12px;border-radius:2px}
 ::-webkit-scrollbar-thumb{background:var(--border2);border-radius:2px}
 ::-webkit-scrollbar-thumb:hover{background:#484848}
 
-/* ===================== TOPBAR ===================== */
-#topbar{
-  background:var(--bg2);border-bottom:1px solid var(--border);
-  display:flex;align-items:center;padding:0 16px;height:38px;
-  position:sticky;top:0;z-index:400;gap:6px;
-}
+#topbar{background:var(--bg2);border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 16px;height:38px;position:sticky;top:0;z-index:400;gap:6px}
 #logo{font-size:16px;font-weight:bold;color:var(--accent);cursor:pointer;margin-right:16px;white-space:nowrap;flex-shrink:0}
 #logo span{color:var(--text3)}
 .tnav{display:flex;align-items:center;flex:1;gap:0}
-.tnav-link{
-  background:none;border:none;color:var(--text2);font-size:12px;
-  padding:0 11px;cursor:pointer;line-height:38px;display:inline-block;
-  transition:color .12s,background .12s;font-family:var(--f);white-space:nowrap;
-}
+.tnav-link{background:none;border:none;color:var(--text2);font-size:12px;padding:0 11px;cursor:pointer;line-height:38px;display:inline-block;transition:color .12s,background .12s;font-family:var(--f);white-space:nowrap}
 .tnav-link:hover{color:var(--text);text-decoration:none;background:rgba(255,255,255,.035)}
 .tnav-right{display:flex;align-items:center;gap:6px;margin-left:auto;flex-shrink:0}
 .btn{background:var(--bg3);border:1px solid var(--border2);color:var(--text2);padding:4px 12px;font-size:11px;transition:all .13s;white-space:nowrap}
@@ -56,36 +45,24 @@ button{cursor:pointer;font-family:var(--f);font-size:12px;border-radius:2px}
 .btn-del{color:var(--text3);border-color:var(--border)}
 .btn-del:hover{border-color:var(--red);color:var(--red)}
 
-/* ===================== LAYOUT ===================== */
 #wrap{display:flex;min-height:calc(100vh - 38px)}
 #sidebar{width:172px;flex-shrink:0;background:var(--bg2);border-right:1px solid var(--border);padding:12px 0}
 #content{flex:1;min-width:0;padding:16px}
 #aside{width:192px;flex-shrink:0;border-left:1px solid var(--border);background:var(--bg2);padding:12px}
 
-/* ===================== SIDEBAR ===================== */
 .sb-sec{margin-bottom:16px}
 .sb-hd{font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:1.5px;padding:2px 13px 6px}
 .sb-a{display:block;padding:6px 13px;color:var(--text2);font-size:12px;cursor:pointer;border-left:2px solid transparent;transition:all .1s;user-select:none}
 .sb-a:hover{color:var(--text);background:rgba(255,255,255,.03)}
 .sb-a.on{color:var(--accent);border-left-color:var(--accent);background:rgba(212,168,67,.05)}
 
-/* ===================== VIEWS ===================== */
 .view{display:none}.view.active{display:block}
 .pg-bar{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--border);padding-bottom:10px;margin-bottom:12px}
 .pg-bar h2{font-size:13px;font-weight:bold;color:var(--text)}
 
-/* ===================== PASTE TABLE ===================== */
 .pt-wrap{border:1px solid var(--border);border-radius:2px;overflow:hidden}
-.pt-head{
-  display:grid;grid-template-columns:minmax(0,3fr) 110px 80px 80px 110px;
-  background:var(--bg3);padding:6px 10px;font-size:10px;color:var(--text3);
-  text-transform:uppercase;letter-spacing:.6px;border-bottom:1px solid var(--border);
-}
-.pt-row{
-  display:grid;grid-template-columns:minmax(0,3fr) 110px 80px 80px 110px;
-  padding:7px 10px;font-size:12px;cursor:pointer;transition:background .08s;
-  align-items:center;background:var(--bg2);border-bottom:1px solid var(--border);
-}
+.pt-head{display:grid;grid-template-columns:minmax(0,3fr) 110px 80px 80px 110px;background:var(--bg3);padding:6px 10px;font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:.6px;border-bottom:1px solid var(--border)}
+.pt-row{display:grid;grid-template-columns:minmax(0,3fr) 110px 80px 80px 110px;padding:7px 10px;font-size:12px;cursor:pointer;transition:background .08s;align-items:center;background:var(--bg2);border-bottom:1px solid var(--border)}
 .pt-row:last-child{border-bottom:none}
 .pt-row:hover{background:var(--bg3)}
 .pt-title{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--text)}
@@ -97,7 +74,6 @@ button{cursor:pointer;font-family:var(--f);font-size:12px;border-radius:2px}
 .v-pri{background:rgba(192,64,64,.12);color:#d06060;border:1px solid rgba(192,64,64,.22)}
 .v-unl{background:rgba(68,130,176,.12);color:#6ab0d8;border:1px solid rgba(68,130,176,.22)}
 
-/* ===================== PASTE VIEW ===================== */
 .pv-box{border:1px solid var(--border);border-radius:2px;overflow:hidden}
 .pv-head{background:var(--bg3);border-bottom:1px solid var(--border);padding:10px 14px;display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
 .pv-title{font-size:14px;color:var(--text);font-weight:bold;margin-bottom:5px}
@@ -110,7 +86,6 @@ button{cursor:pointer;font-family:var(--f);font-size:12px;border-radius:2px}
 .ln::before{counter-increment:ln;content:counter(ln);display:inline-block;min-width:46px;text-align:right;color:var(--text3);font-size:11px;border-right:1px solid var(--border);margin-right:14px;padding-right:8px;user-select:none}
 .ln:hover{background:rgba(255,255,255,.02)}
 
-/* ===================== CREATE ===================== */
 .cr-form{max-width:900px}
 .field-row{display:flex;gap:10px;margin-bottom:10px;flex-wrap:wrap;align-items:flex-end}
 .field{display:flex;flex-direction:column;gap:4px}
@@ -121,7 +96,6 @@ button{cursor:pointer;font-family:var(--f);font-size:12px;border-radius:2px}
 .submit-row{display:flex;gap:8px;margin-top:12px;align-items:center}
 .err-msg{color:var(--red);font-size:11px;display:none}
 
-/* ===================== ASIDE ===================== */
 .aside-hd{font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:1.2px;padding-bottom:6px;margin-bottom:8px;border-bottom:1px solid var(--border)}
 .stat-box{border:1px solid var(--border);border-radius:2px;overflow:hidden;margin-bottom:14px}
 .stat-r{display:flex;justify-content:space-between;padding:6px 9px;border-bottom:1px solid var(--border);font-size:11px}
@@ -132,7 +106,6 @@ button{cursor:pointer;font-family:var(--f);font-size:12px;border-radius:2px}
 .mem-pfp{width:22px;height:22px;border-radius:2px;flex-shrink:0;background:var(--bg3);border:1px solid var(--border);overflow:hidden;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:bold;color:var(--text3)}
 .mem-pfp img{width:100%;height:100%;object-fit:cover;display:block}
 
-/* ===================== PROFILE ===================== */
 .prof-banner{width:100%;height:155px;background:var(--bg3);border:1px solid var(--border);border-bottom:none;border-radius:2px 2px 0 0;position:relative;overflow:hidden}
 .prof-banner-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;display:block}
 .prof-banner-hint{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:11px;color:var(--text3);pointer-events:none}
@@ -158,7 +131,6 @@ button{cursor:pointer;font-family:var(--f);font-size:12px;border-radius:2px}
 .ptab:hover{color:var(--text)}
 .ptab.on{color:var(--accent);border-bottom-color:var(--accent)}
 
-/* ===================== MODALS ===================== */
 .modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:600;display:flex;align-items:center;justify-content:center}
 .modal-bg.hidden{display:none}
 .modal{background:var(--bg2);border:1px solid var(--border2);border-radius:3px;width:400px;max-width:95vw;max-height:92vh;overflow-y:auto;padding:20px;position:relative}
@@ -179,13 +151,11 @@ button{cursor:pointer;font-family:var(--f);font-size:12px;border-radius:2px}
 .upload-spinner{display:none;position:absolute;inset:0;background:rgba(0,0,0,.6);align-items:center;justify-content:center;font-size:11px;color:var(--accent);letter-spacing:.5px}
 .upload-spinner.show{display:flex}
 
-/* ===================== TOAST ===================== */
 #toast{position:fixed;bottom:20px;right:20px;z-index:9999;background:var(--bg2);border:1px solid var(--border2);border-radius:2px;color:var(--text);font-size:11px;padding:8px 15px;opacity:0;transform:translateY(6px);pointer-events:none;transition:all .2s;max-width:280px}
 #toast.show{opacity:1;transform:translateY(0)}
 #toast.ok{border-color:#3d9960;color:#5cbf80}
 #toast.bad{border-color:var(--red);color:#d07070}
 
-/* ===================== EMPTY / LOADING ===================== */
 .empty-s{padding:28px;text-align:center;color:var(--text3);font-size:12px;border:1px solid var(--border);border-top:none;background:var(--bg2)}
 .empty-s-first{border-top:1px solid var(--border)}
 .loading-row{padding:20px;text-align:center;color:var(--text3);font-size:11px;background:var(--bg2);border:1px solid var(--border);border-top:none}
@@ -200,7 +170,6 @@ button{cursor:pointer;font-family:var(--f);font-size:12px;border-radius:2px}
 </head>
 <body>
 
-<!-- ===== TOPBAR ===== -->
 <div id="topbar">
   <div id="logo" onclick="go('/')">kittybin<span>.lat</span></div>
   <div class="tnav">
@@ -214,10 +183,8 @@ button{cursor:pointer;font-family:var(--f);font-size:12px;border-radius:2px}
   </div>
 </div>
 
-<!-- ===== MAIN WRAP ===== -->
 <div id="wrap">
 
-<!-- SIDEBAR -->
 <div id="sidebar">
   <div class="sb-sec">
     <div class="sb-hd">Browse</div>
@@ -238,10 +205,8 @@ button{cursor:pointer;font-family:var(--f);font-size:12px;border-radius:2px}
   </div>
 </div>
 
-<!-- CONTENT -->
 <div id="content">
 
-  <!-- HOME -->
   <div class="view active" id="view-home">
     <div class="pg-bar"><h2>Recent Public Pastes</h2></div>
     <div class="pt-wrap">
@@ -250,7 +215,6 @@ button{cursor:pointer;font-family:var(--f);font-size:12px;border-radius:2px}
     </div>
   </div>
 
-  <!-- ARCHIVE -->
   <div class="view" id="view-archive">
     <div class="pg-bar"><h2>Paste Archive</h2></div>
     <div class="pt-wrap">
@@ -259,7 +223,6 @@ button{cursor:pointer;font-family:var(--f);font-size:12px;border-radius:2px}
     </div>
   </div>
 
-  <!-- PASTE VIEW -->
   <div class="view" id="view-paste">
     <div class="pv-box">
       <div class="pv-head">
@@ -275,7 +238,6 @@ button{cursor:pointer;font-family:var(--f);font-size:12px;border-radius:2px}
     </div>
   </div>
 
-  <!-- CREATE -->
   <div class="view" id="view-create">
     <div class="pg-bar"><h2>Create New Paste</h2></div>
     <div class="cr-form">
@@ -293,7 +255,6 @@ button{cursor:pointer;font-family:var(--f);font-size:12px;border-radius:2px}
     </div>
   </div>
 
-  <!-- PROFILE -->
   <div class="view" id="view-profile">
     <div class="prof-banner" id="prof-banner">
       <img class="prof-banner-img" id="prof-banner-img" alt="" style="display:none">
@@ -330,7 +291,6 @@ button{cursor:pointer;font-family:var(--f);font-size:12px;border-radius:2px}
     </div>
   </div>
 
-  <!-- MY PASTES -->
   <div class="view" id="view-my-pastes">
     <div class="pg-bar"><h2>My Pastes</h2></div>
     <div class="pt-wrap">
@@ -341,7 +301,6 @@ button{cursor:pointer;font-family:var(--f);font-size:12px;border-radius:2px}
 
 </div><!-- /content -->
 
-<!-- ASIDE -->
 <div id="aside">
   <div class="aside-hd">Site Stats</div>
   <div class="stat-box">
@@ -355,7 +314,6 @@ button{cursor:pointer;font-family:var(--f);font-size:12px;border-radius:2px}
 
 </div><!-- /wrap -->
 
-<!-- ===== AUTH MODAL ===== -->
 <div class="modal-bg hidden" id="auth-modal">
   <div class="modal">
     <button class="modal-x" onclick="closeAuth()">✕</button>
@@ -366,13 +324,11 @@ button{cursor:pointer;font-family:var(--f);font-size:12px;border-radius:2px}
     </div>
     <div class="msg-e" id="auth-err"></div>
     <div class="msg-s" id="auth-ok"></div>
-
     <div id="auth-login-form">
       <div class="modal-field"><label>Email</label><input type="email" id="l-email" placeholder="you@example.com"></div>
       <div class="modal-field"><label>Password</label><input type="password" id="l-pass" placeholder="••••••••" onkeydown="if(event.key==='Enter')doLogin()"></div>
       <button class="btn-accent" style="width:100%;padding:7px" onclick="doLogin()">Login</button>
     </div>
-
     <div id="auth-reg-form" style="display:none">
       <div class="modal-field"><label>Username</label><input type="text" id="r-user" placeholder="cooluser" maxlength="30" oninput="document.getElementById('r-prev').textContent=sanitizeUser(this.value)||'username'"></div>
       <div class="modal-field"><label>Email</label><input type="email" id="r-email" placeholder="you@example.com"></div>
@@ -383,7 +339,6 @@ button{cursor:pointer;font-family:var(--f);font-size:12px;border-radius:2px}
   </div>
 </div>
 
-<!-- ===== EDIT PROFILE MODAL ===== -->
 <div class="modal-bg hidden" id="ep-modal">
   <div class="modal">
     <button class="modal-x" onclick="closeEP()">✕</button>
@@ -400,9 +355,8 @@ button{cursor:pointer;font-family:var(--f);font-size:12px;border-radius:2px}
 
 <div id="toast"></div>
 
-<!-- ===== SCRIPT ===== -->
 <script>
-/* ---------- SUPABASE (YOUR ANON PUBLIC KEY) ---------- */
+/* ---------- SUPABASE ---------- */
 const { createClient } = supabase;
 const sb = createClient(
   'https://bpcxhbwbhftkkfcbdppu.supabase.co',
@@ -428,7 +382,6 @@ async function init() {
 
   renderNav();
   window.addEventListener('hashchange', route);
-  window.addEventListener('popstate', route);
   route();
   loadStats();
   loadAsideMembers();
@@ -468,20 +421,29 @@ function renderNav() {
 }
 
 /* ============================================================
-   ROUTER — HASH BASED (works on GitHub Pages)
-   URLs look like: index.html#/paste/123
+   ROUTER — HASH-BASED (GitHub Pages safe)
+   go('/users/oct') -> location.hash = '#/users/oct'
 ============================================================ */
 function go(path) {
-  if (location.hash === '#' + path) { route(); return; }
-  location.hash = path;
+  const target = '#' + (path.startsWith('/') ? path : '/' + path);
+  if (location.hash === target) { route(); return; }
+  location.hash = target;
 }
+
 function goMyProfile() {
-  ME?.profile ? go('/users/' + ME.profile.username) : openAuth('login');
+  if (!ME) { openAuth('login'); return; }
+  if (!ME.profile) { toast('Profile not loaded yet', 'bad'); return; }
+  go('/users/' + ME.profile.username);
 }
 
 function getPath() {
-  const h = location.hash || '#/';
-  return h.replace(/^#/, '') || '/';
+  let p = location.hash.replace(/^#/, '');
+  if (!p) {
+    // Fallback: if someone opened /users/oct directly on a custom domain
+    p = location.pathname.replace(/\/[^/]*\.html$/, '');
+    if (p === '' || p === '/') p = '/';
+  }
+  return p || '/';
 }
 
 function route() {
@@ -499,7 +461,7 @@ function route() {
   } else if (segs[0] === 'paste' && segs[1]) {
     showView('paste'); loadPaste(segs[1]);
   } else if (segs[0] === 'users' && segs[1]) {
-    showView('profile'); loadProfile(segs[1]);
+    showView('profile'); loadProfile(decodeURIComponent(segs[1]));
   } else if (segs[0] === 'my-pastes') {
     showView('my-pastes'); loadMyPastes();
   } else {
@@ -511,9 +473,7 @@ function showView(name) {
   document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
   document.getElementById('view-' + name).classList.add('active');
 }
-function activateSb(id) {
-  document.getElementById(id)?.classList.add('on');
-}
+function activateSb(id) { document.getElementById(id)?.classList.add('on'); }
 
 /* ============================================================
    PASTE TABLES
@@ -557,14 +517,8 @@ async function loadMyPastes() {
 
 function setRows(containerId, rows) {
   const el = document.getElementById(containerId);
-  if (rows === null) {
-    el.innerHTML = '<div class="loading-row">Loading...</div>';
-    return;
-  }
-  if (!rows.length) {
-    el.innerHTML = '<div class="empty-s">No pastes found.</div>';
-    return;
-  }
+  if (rows === null) { el.innerHTML = '<div class="loading-row">Loading...</div>'; return; }
+  if (!rows.length) { el.innerHTML = '<div class="empty-s">No pastes found.</div>'; return; }
   el.innerHTML = rows.map(p => `
     <div class="pt-row" onclick="go('/paste/${p.id}')">
       <div class="pt-title">${escH(p.title || 'Untitled')}</div>
@@ -728,7 +682,6 @@ async function loadProfile(username) {
     img.style.display = 'block';
     document.getElementById('prof-pfp-ph').style.display = 'none';
   }
-
   if (prof.banner_url) {
     const bi = document.getElementById('prof-banner-img');
     bi.src = prof.banner_url;
@@ -753,8 +706,7 @@ async function loadProfile(username) {
   document.getElementById('prof-cnt').textContent = pastes?.length || 0;
 
   if (!pastes?.length) {
-    document.getElementById('prof-rows').innerHTML =
-      '<div class="empty-s">No pastes yet.</div>';
+    document.getElementById('prof-rows').innerHTML = '<div class="empty-s">No pastes yet.</div>';
     return;
   }
 
@@ -769,78 +721,52 @@ async function loadProfile(username) {
 }
 
 /* ============================================================
-   UPLOADS — PFP & BANNER
+   UPLOADS
 ============================================================ */
 async function uploadPfp(input) {
-  const file = input.files[0];
-  input.value = '';
+  const file = input.files[0]; input.value = '';
   if (!file || !ME) return;
-
   const spinner = document.getElementById('pfp-spinner');
   spinner.classList.add('show');
-
   const ext  = file.name.split('.').pop().toLowerCase().replace(/[^a-z]/g, '') || 'jpg';
   const path = `avatars/${ME.id}.${ext}`;
-
-  const {error: upErr} = await sb.storage.from('user-media')
-    .upload(path, file, {upsert: true, contentType: file.type});
-
+  const {error: upErr} = await sb.storage.from('user-media').upload(path, file, {upsert: true, contentType: file.type});
   spinner.classList.remove('show');
-
   if (upErr) { toast('Upload failed: ' + upErr.message, 'bad'); return; }
-
   const {data: {publicUrl}} = sb.storage.from('user-media').getPublicUrl(path);
   const url = publicUrl + '?v=' + Date.now();
-
-  const {error: dbErr} = await sb.from('profiles')
-    .update({avatar_url: url}).eq('id', ME.id);
+  const {error: dbErr} = await sb.from('profiles').update({avatar_url: url}).eq('id', ME.id);
   if (dbErr) { toast('Profile update failed: ' + dbErr.message, 'bad'); return; }
-
   ME.profile.avatar_url = url;
-
   const img = document.getElementById('prof-pfp-img');
-  img.src = url;
-  img.style.display = 'block';
+  img.src = url; img.style.display = 'block';
   document.getElementById('prof-pfp-ph').style.display = 'none';
   toast('Avatar updated!', 'ok');
 }
 
 async function uploadBanner(input) {
-  const file = input.files[0];
-  input.value = '';
+  const file = input.files[0]; input.value = '';
   if (!file || !ME) return;
-
   const spinner = document.getElementById('banner-spinner');
   spinner.classList.add('show');
-
   const ext  = file.name.split('.').pop().toLowerCase().replace(/[^a-z]/g, '') || 'jpg';
   const path = `banners/${ME.id}.${ext}`;
-
-  const {error: upErr} = await sb.storage.from('user-media')
-    .upload(path, file, {upsert: true, contentType: file.type});
-
+  const {error: upErr} = await sb.storage.from('user-media').upload(path, file, {upsert: true, contentType: file.type});
   spinner.classList.remove('show');
-
   if (upErr) { toast('Upload failed: ' + upErr.message, 'bad'); return; }
-
   const {data: {publicUrl}} = sb.storage.from('user-media').getPublicUrl(path);
   const url = publicUrl + '?v=' + Date.now();
-
-  const {error: dbErr} = await sb.from('profiles')
-    .update({banner_url: url}).eq('id', ME.id);
+  const {error: dbErr} = await sb.from('profiles').update({banner_url: url}).eq('id', ME.id);
   if (dbErr) { toast('Profile update failed: ' + dbErr.message, 'bad'); return; }
-
   ME.profile.banner_url = url;
-
   const bi = document.getElementById('prof-banner-img');
-  bi.src = url;
-  bi.style.display = 'block';
+  bi.src = url; bi.style.display = 'block';
   document.getElementById('prof-banner-hint').style.display = 'none';
   toast('Banner updated!', 'ok');
 }
 
 /* ============================================================
-   EDIT PROFILE MODAL
+   EDIT PROFILE
 ============================================================ */
 function openEditProfile() {
   if (!ME?.profile) return;
@@ -854,13 +780,10 @@ async function saveEP() {
   const name  = document.getElementById('ep-name').value.trim();
   const bio   = document.getElementById('ep-bio').value.trim();
   const errEl = document.getElementById('ep-err');
-
   const {error} = await sb.from('profiles')
     .update({display_name: name || ME.profile.username, bio})
     .eq('id', ME.id);
-
   if (error) { errEl.textContent = error.message; errEl.classList.add('show'); return; }
-
   ME.profile.display_name = name || ME.profile.username;
   ME.profile.bio          = bio;
   document.getElementById('prof-name').textContent = ME.profile.display_name;
@@ -872,10 +795,7 @@ async function saveEP() {
 /* ============================================================
    AUTH
 ============================================================ */
-function openAuth(tab) {
-  document.getElementById('auth-modal').classList.remove('hidden');
-  authTab(tab);
-}
+function openAuth(tab) { document.getElementById('auth-modal').classList.remove('hidden'); authTab(tab); }
 function closeAuth() { document.getElementById('auth-modal').classList.add('hidden'); }
 function authTab(t) {
   document.getElementById('auth-login-form').style.display = t === 'login' ? 'block' : 'none';
@@ -891,18 +811,15 @@ async function doLogin() {
   const pass  = document.getElementById('l-pass').value;
   const err   = document.getElementById('auth-err');
   err.classList.remove('show');
-
   const {error} = await sb.auth.signInWithPassword({email, password: pass});
   if (error) { err.textContent = error.message; err.classList.add('show'); return; }
-
   closeAuth();
   await syncMyProfile();
   renderNav();
   toast('Welcome back!', 'ok');
-
-  if (ME?.profile && getPath().startsWith('/users/')) {
-    loadProfile(getPath().split('/users/')[1]);
-  }
+  // If on a profile page, reload it to show owner controls
+  const p = getPath();
+  if (p.startsWith('/users/')) loadProfile(decodeURIComponent(p.split('/users/')[1]));
 }
 
 async function doRegister() {
@@ -912,28 +829,14 @@ async function doRegister() {
   const pass     = document.getElementById('r-pass').value;
   const err      = document.getElementById('auth-err');
   const ok       = document.getElementById('auth-ok');
-  err.classList.remove('show');
-  ok.classList.remove('show');
+  err.classList.remove('show'); ok.classList.remove('show');
 
-  if (username.length < 3) {
-    err.textContent = 'Username must be at least 3 characters (a–z, 0–9, _ -)';
-    err.classList.add('show'); return;
-  }
-  if (!email.includes('@')) {
-    err.textContent = 'Please enter a valid email address.';
-    err.classList.add('show'); return;
-  }
-  if (pass.length < 6) {
-    err.textContent = 'Password must be at least 6 characters.';
-    err.classList.add('show'); return;
-  }
+  if (username.length < 3) { err.textContent = 'Username must be at least 3 characters (a–z, 0–9, _ -)'; err.classList.add('show'); return; }
+  if (!email.includes('@')) { err.textContent = 'Please enter a valid email address.'; err.classList.add('show'); return; }
+  if (pass.length < 6) { err.textContent = 'Password must be at least 6 characters.'; err.classList.add('show'); return; }
 
-  const {data: existing} = await sb.from('profiles')
-    .select('id').eq('username', username).maybeSingle();
-  if (existing) {
-    err.textContent = 'That username is already taken.';
-    err.classList.add('show'); return;
-  }
+  const {data: existing} = await sb.from('profiles').select('id').eq('username', username).maybeSingle();
+  if (existing) { err.textContent = 'That username is already taken.'; err.classList.add('show'); return; }
 
   const {data, error} = await sb.auth.signUp({
     email, password: pass,
@@ -953,15 +856,13 @@ async function doRegister() {
     renderNav();
     closeAuth();
     toast('Welcome to KittyBin!', 'ok');
+    go('/users/' + username);
     return;
   }
 
   ok.textContent = 'Account created! Check your email to confirm, then log in.';
   ok.classList.add('show');
-  setTimeout(() => {
-    authTab('login');
-    document.getElementById('l-email').value = email;
-  }, 1600);
+  setTimeout(() => { authTab('login'); document.getElementById('l-email').value = email; }, 1600);
 }
 
 async function doLogout() {
@@ -973,7 +874,7 @@ async function doLogout() {
 }
 
 /* ============================================================
-   STATS & ASIDE MEMBERS
+   STATS & ASIDE
 ============================================================ */
 async function loadStats() {
   const [{count: c1}, {count: c2}] = await Promise.all([
@@ -984,7 +885,6 @@ async function loadStats() {
   const {count: c3} = await sb.from('pastes')
     .select('*', {count: 'exact', head: true})
     .gte('created_at', tod.toISOString());
-
   document.getElementById('st-pastes').textContent  = c1 ?? '—';
   document.getElementById('st-members').textContent = c2 ?? '—';
   document.getElementById('st-today').textContent   = c3 ?? '0';
@@ -996,13 +896,10 @@ async function loadAsideMembers() {
     .order('created_at', {ascending: false})
     .limit(8);
   if (!data?.length) return;
-
   document.getElementById('aside-members').innerHTML = data.map(u => `
     <div class="mem-row">
       <div class="mem-pfp">
-        ${u.avatar_url
-          ? `<img src="${escH(u.avatar_url)}" alt="">`
-          : escH((u.username[0] || '?').toUpperCase())}
+        ${u.avatar_url ? `<img src="${escH(u.avatar_url)}" alt="">` : escH((u.username[0] || '?').toUpperCase())}
       </div>
       <a onclick="go('/users/${escH(u.username)}')" style="font-size:11px">@${escH(u.username)}</a>
     </div>`).join('');
@@ -1011,12 +908,8 @@ async function loadAsideMembers() {
 /* ============================================================
    UTILS
 ============================================================ */
-function sanitizeUser(s) {
-  return (s || '').trim().toLowerCase().replace(/[^a-z0-9_-]/g, '');
-}
-function escH(s) {
-  return String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
-}
+function sanitizeUser(s) { return (s || '').trim().toLowerCase().replace(/[^a-z0-9_-]/g, ''); }
+function escH(s) { return String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
 function ago(iso) {
   const s = Math.floor((Date.now() - new Date(iso)) / 1000);
   if (s < 60)    return s + 's ago';
@@ -1040,12 +933,8 @@ function toast(msg, type) {
   _toastTmr = setTimeout(() => { t.className = ''; }, 2800);
 }
 
-document.getElementById('auth-modal').addEventListener('click', e => {
-  if (e.target === e.currentTarget) closeAuth();
-});
-document.getElementById('ep-modal').addEventListener('click', e => {
-  if (e.target === e.currentTarget) closeEP();
-});
+document.getElementById('auth-modal').addEventListener('click', e => { if (e.target === e.currentTarget) closeAuth(); });
+document.getElementById('ep-modal').addEventListener('click', e => { if (e.target === e.currentTarget) closeEP(); });
 
 init();
 </script>
