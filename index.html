@@ -5,6 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>KittyBin</title>
 <script>
+// apply the saved theme before the page draws
+// all black is the default; the ◐ button can switch to gold
+document.documentElement.dataset.theme = 'mono';
+try { if (localStorage.getItem('kb-theme') === 'gold') delete document.documentElement.dataset.theme; } catch (e) {}
+</script>
+<script>
 // 404.html sends deep links here as /?p=/users/name; put the real address back
 (function () {
   var p = new URLSearchParams(location.search).get('p');
@@ -196,6 +202,22 @@ button{cursor:pointer;font-family:var(--f);font-size:12px;border-radius:2px}
   #logo{line-height:38px}
   .tnav{order:3;flex-basis:100%;border-top:1px solid var(--border)}
 }
+
+/* black and white theme (uploaded pictures keep their colours) */
+:root[data-theme=mono]{
+  --bg:#000;--bg2:#000;--bg3:#000;--bg4:#000;
+  --border:#333;--border2:#555;
+  --accent:#fff;--accent-h:#fff;
+  --text:#fff;--text2:#fff;--text3:#fff;
+  --red:#fff;--green:#fff;--blue:#fff;
+}
+[data-theme=mono] ::placeholder{color:#888}
+[data-theme=mono] .pt-row:hover,[data-theme=mono] .user-card:hover,[data-theme=mono] .adm-list a.on{background:#1a1a1a}
+[data-theme=mono] .sb-a.on{background:rgba(255,255,255,.07)}
+[data-theme=mono] .v-pub,[data-theme=mono] .v-pri,[data-theme=mono] .v-unl,
+[data-theme=mono] .msg-e,[data-theme=mono] .msg-s,[data-theme=mono] #toast{background:#000;color:#fff;border-color:#555}
+[data-theme=mono] svg.badge{filter:brightness(0) invert(1)}
+[data-theme=mono] input[type=checkbox]{filter:grayscale(1)}
 </style>
 </head>
 <body>
@@ -213,6 +235,7 @@ button{cursor:pointer;font-family:var(--f);font-size:12px;border-radius:2px}
     <button class="btn" onclick="openAuth('login')">Login</button>
     <button class="btn-accent" onclick="openAuth('register')">Register</button>
   </div>
+  <button class="btn" id="theme-btn" onclick="toggleTheme()" title="Change theme" aria-label="Change theme">◐</button>
 </div>
 
 <div id="wrap">
@@ -230,6 +253,7 @@ button{cursor:pointer;font-family:var(--f);font-size:12px;border-radius:2px}
     <div class="sb-a" id="sb-myprofile" onclick="goMyProfile()">My Profile</div>
     <div class="sb-a" onclick="go('/my-pastes')">My Pastes</div>
     <div class="sb-a" onclick="go('/new')">New Paste</div>
+    <div class="sb-a" onclick="openSwitch()">Switch Account</div>
     <div class="sb-a" onclick="doLogout()">Logout</div>
   </div>
   <div class="sb-sec" id="sb-guest-section">
@@ -397,6 +421,15 @@ button{cursor:pointer;font-family:var(--f);font-size:12px;border-radius:2px}
   </div>
 </div>
 
+<div class="modal-bg hidden" id="sw-modal">
+  <div class="modal">
+    <button class="modal-x" onclick="closeSwitch()">✕</button>
+    <div class="modal-title">Switch Account</div>
+    <div id="sw-list"></div>
+    <div class="modal-footer"><button class="btn-accent" onclick="addAccount()">+ Add account</button></div>
+  </div>
+</div>
+
 <div id="toast"></div>
 
 <script>
@@ -419,7 +452,10 @@ async function init() {
   const {data:{session}} = await sb.auth.getSession();
   if (session) { ME = session.user; await syncMyProfile(); }
 
+  if (session) rememberAccount(session);
+
   sb.auth.onAuthStateChange((ev, s) => {
+    if (s) rememberAccount(s);  // keeps the saved tokens fresh
     // Deferred: calling Supabase directly inside this callback can freeze the client
     setTimeout(async () => {
       if (ev === 'SIGNED_IN'  && s) { ME = s.user; await syncMyProfile(); renderNav(); }
@@ -442,6 +478,9 @@ async function syncMyProfile() {
   ME.profile = data || null;
   const {data: isAdmin} = await sb.rpc('is_admin');
   ME.isAdmin = isAdmin === true;
+  if (ME.profile) {
+    storeAccounts(savedAccounts().map(a => a.id === ME.id ? {...a, name: '@' + ME.profile.username} : a));
+  }
 }
 
 /* ============================================================
@@ -460,12 +499,14 @@ function renderNav() {
       <span style="font-size:11px;color:var(--text3)">
         Logged in as <a onclick="go('/users/${escH(u)}')" style="color:var(--accent)">@${escH(u)}</a>
       </span>
+      <button class="btn" onclick="openSwitch()">Switch</button>
       <button class="btn btn-del" onclick="doLogout()">Logout</button>`;
     sbIn.style.display  = 'block';
     sbOut.style.display = 'none';
     document.getElementById('sb-myprofile').textContent = '@' + u;
   } else {
     area.innerHTML = `
+      ${savedAccounts().length ? '<button class="btn" onclick="openSwitch()">Switch</button>' : ''}
       <button class="btn" onclick="openAuth('login')">Login</button>
       <button class="btn-accent" onclick="openAuth('register')">Register</button>`;
     sbIn.style.display  = 'none';
@@ -634,6 +675,14 @@ async function loadPaste(id) {
     : 'anonymous';
   document.getElementById('pv-meta').innerHTML =
     `By ${authPart} &nbsp;·&nbsp; ${fmtDate(data.created_at)} &nbsp;·&nbsp; ${data.syntax !== 'none' ? escH(data.syntax) : 'Plain Text'}`;
+
+  // author's badges next to their name
+  if (data.user_id) {
+    sb.from('user_badges').select('badges(*)').eq('user_id', data.user_id).then(({data: owned}) => {
+      const link = document.querySelector('#pv-meta a');
+      if (_curPaste?.id === data.id && link) link.insertAdjacentHTML('afterend', ' ' + badgeHtml((owned || []).map(r => r.badges)));
+    });
+  }
 
   if (ME && (ME.id === data.user_id || ME.isAdmin))
     document.getElementById('pv-del').style.display = '';
@@ -1007,11 +1056,70 @@ async function doRegister() {
 }
 
 async function doLogout() {
-  await sb.auth.signOut();
+  if (ME) forgetAccount(ME.id);
+  // 'local' signs out this browser only
+  await sb.auth.signOut({scope: 'local'});
   ME = null;
   renderNav();
   toast('Logged out', 'ok');
   go('/');
+}
+
+/* ============================================================
+   SWITCH ACCOUNTS
+============================================================ */
+function savedAccounts() {
+  try { return JSON.parse(localStorage.getItem('kb-accounts')) || []; } catch (e) { return []; }
+}
+function storeAccounts(list) {
+  try { localStorage.setItem('kb-accounts', JSON.stringify(list)); } catch (e) {}
+}
+function forgetAccount(id) { storeAccounts(savedAccounts().filter(a => a.id !== id)); }
+function rememberAccount(session) {
+  const list = savedAccounts();
+  const old = list.find(a => a.id === session.user.id);
+  const entry = {
+    id: session.user.id,
+    name: old?.name || session.user.email,
+    access_token: session.access_token,
+    refresh_token: session.refresh_token,
+  };
+  storeAccounts(old ? list.map(a => a.id === entry.id ? entry : a) : [...list, entry]);
+}
+
+function openSwitch() {
+  const list = savedAccounts();
+  document.getElementById('sw-list').innerHTML = list.length ? list.map(a => `
+    <div class="mem-row">
+      <span style="flex:1;overflow:hidden;text-overflow:ellipsis">${escH(a.name)}</span>
+      ${a.id === ME?.id
+        ? '<span style="color:var(--text3);font-size:11px">current</span>'
+        : `<button class="btn" onclick="switchTo('${escH(a.id)}')">Switch</button>
+           <button class="btn btn-del" onclick="removeSaved('${escH(a.id)}')">Remove</button>`}
+    </div>`).join('') : '<div style="color:var(--text3)">No saved accounts.</div>';
+  document.getElementById('sw-modal').classList.remove('hidden');
+}
+function closeSwitch() { document.getElementById('sw-modal').classList.add('hidden'); }
+function addAccount() {
+  closeSwitch();
+  document.getElementById('l-email').value = '';
+  document.getElementById('l-pass').value = '';
+  openAuth('login');
+}
+function removeSaved(id) { forgetAccount(id); openSwitch(); renderNav(); }
+
+async function switchTo(id) {
+  const acc = savedAccounts().find(a => a.id === id);
+  if (!acc) return;
+  const {error} = await sb.auth.setSession({access_token: acc.access_token, refresh_token: acc.refresh_token});
+  if (error) {
+    if (error.name === 'AuthRetryableFetchError') { toast('Connection problem, try again', 'bad'); return; }
+    forgetAccount(id);
+    toast('That login expired. Add the account again.', 'bad');
+    setTimeout(() => location.reload(), 2000);
+    return;
+  }
+  location.reload();
 }
 
 /* ============================================================
@@ -1050,6 +1158,12 @@ async function loadAsideMembers() {
 /* ============================================================
    UTILS
 ============================================================ */
+function toggleTheme() {
+  const root = document.documentElement;
+  const mono = root.dataset.theme !== 'mono';
+  if (mono) root.dataset.theme = 'mono'; else delete root.dataset.theme;
+  try { localStorage.setItem('kb-theme', mono ? 'mono' : 'gold'); } catch (e) {}
+}
 function sanitizeUser(s) { return (s || '').trim().toLowerCase().replace(/[^a-z0-9_-]/g, ''); }
 function escH(s) { return String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
 function ago(iso) {
@@ -1077,6 +1191,7 @@ function toast(msg, type) {
 
 document.getElementById('auth-modal').addEventListener('click', e => { if (e.target === e.currentTarget) closeAuth(); });
 document.getElementById('ep-modal').addEventListener('click', e => { if (e.target === e.currentTarget) closeEP(); });
+document.getElementById('sw-modal').addEventListener('click', e => { if (e.target === e.currentTarget) closeSwitch(); });
 
 init();
 </script>
