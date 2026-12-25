@@ -5,6 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="robots" content="noindex">
 <title>Admin — KittyBin</title>
+<script>
+// apply the saved theme before the page draws
+// all black is the default; the ◐ button can switch to gold
+document.documentElement.dataset.theme = 'mono';
+try { if (localStorage.getItem('kb-theme') === 'gold') delete document.documentElement.dataset.theme; } catch (e) {}
+</script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
@@ -213,6 +219,22 @@ button{cursor:pointer;font-family:var(--f);font-size:12px;border-radius:2px}
 main{max-width:980px;margin:0 auto;padding:16px}
 #login{max-width:320px;margin:60px auto}
 .badge{flex-shrink:0}
+
+/* black and white theme (uploaded pictures keep their colours) */
+:root[data-theme=mono]{
+  --bg:#000;--bg2:#000;--bg3:#000;--bg4:#000;
+  --border:#333;--border2:#555;
+  --accent:#fff;--accent-h:#fff;
+  --text:#fff;--text2:#fff;--text3:#fff;
+  --red:#fff;--green:#fff;--blue:#fff;
+}
+[data-theme=mono] ::placeholder{color:#888}
+[data-theme=mono] .pt-row:hover,[data-theme=mono] .user-card:hover,[data-theme=mono] .adm-list a.on{background:#1a1a1a}
+[data-theme=mono] .sb-a.on{background:rgba(255,255,255,.07)}
+[data-theme=mono] .v-pub,[data-theme=mono] .v-pri,[data-theme=mono] .v-unl,
+[data-theme=mono] .msg-e,[data-theme=mono] .msg-s,[data-theme=mono] #toast{background:#000;color:#fff;border-color:#555}
+[data-theme=mono] svg.badge{filter:brightness(0) invert(1)}
+[data-theme=mono] input[type=checkbox]{filter:grayscale(1)}
 </style>
 </head>
 <body>
@@ -221,6 +243,7 @@ main{max-width:980px;margin:0 auto;padding:16px}
   <a id="logo" href="/">kittybin<span>.lat</span></a>
   <div class="tnav"><a class="tnav-link" href="/">Back to site</a></div>
   <div class="tnav-right"><button class="btn btn-del" id="logout" onclick="doLogout()" style="display:none">Logout</button></div>
+  <button class="btn" id="theme-btn" onclick="toggleTheme()" title="Change theme" aria-label="Change theme">◐</button>
 </div>
 
 <main>
@@ -486,11 +509,30 @@ async function doLogin(e) {
   if (!fail(error)) await start();
 }
 
+function toggleTheme() {
+  const root = document.documentElement;
+  const mono = root.dataset.theme !== 'mono';
+  if (mono) root.dataset.theme = 'mono'; else delete root.dataset.theme;
+  try { localStorage.setItem('kb-theme', mono ? 'mono' : 'gold'); } catch (e) {}
+}
+function savedAccounts() {
+  try { return JSON.parse(localStorage.getItem('kb-accounts')) || []; } catch (e) { return []; }
+}
+function storeAccounts(list) {
+  try { localStorage.setItem('kb-accounts', JSON.stringify(list)); } catch (e) {}
+}
+function forgetAccount(id) { storeAccounts(savedAccounts().filter(a => a.id !== id)); }
+
 async function doLogout() {
-  await sb.auth.signOut();
+  if (ME) forgetAccount(ME.id);
+  await sb.auth.signOut({scope: 'local'});
   location.reload();
 }
 
+sb.auth.onAuthStateChange((ev, s) => {
+  if (s) storeAccounts(savedAccounts().map(a => a.id === s.user.id
+    ? {...a, access_token: s.access_token, refresh_token: s.refresh_token} : a));
+});
 start();
 </script>
 </body>
