@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
+<title>Admin — KittyBin</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --bg:#0f0f0f;--bg2:#161616;--bg3:#1c1c1c;--bg4:#232323;
+  --border:#2a2a2a;--border2:#363636;
+  --accent:#d4a843;--accent-h:#e2b84e;
+  --text:#c9c9c9;--text2:#888;--text3:#505050;
+  --red:#c04040;--green:#3d9960;--blue:#4482b0;
+  --f:'Verdana',Geneva,Tahoma,sans-serif;
+}
+body{background:var(--bg);color:var(--text);font-family:var(--f);font-size:13px;min-height:100vh;line-height:1.4}
+a{color:var(--accent);text-decoration:none;cursor:pointer}
+a:hover{color:var(--accent-h);text-decoration:underline}
+input,select,textarea{
+  background:var(--bg3);border:1px solid var(--border2);
+  color:var(--text);font-family:var(--f);font-size:12px;
+  padding:6px 9px;outline:none;border-radius:2px;transition:border-color .15s;
+}
+input:focus,select:focus,textarea:focus{border-color:var(--accent)}
+select option{background:var(--bg2)}
+button{cursor:pointer;font-family:var(--f);font-size:12px;border-radius:2px}
+::-webkit-scrollbar{width:5px;height:5px}
+::-webkit-scrollbar-track{background:var(--bg)}
+::-webkit-scrollbar-thumb{background:var(--border2);border-radius:2px}
+::-webkit-scrollbar-thumb:hover{background:#484848}
+
+#topbar{background:var(--bg2);border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 16px;height:38px;position:sticky;top:0;z-index:400;gap:6px}
+#logo{font-size:16px;font-weight:bold;color:var(--accent);cursor:pointer;margin-right:16px;white-space:nowrap;flex-shrink:0}
+#logo span{color:var(--text3)}
+.tnav{display:flex;align-items:center;flex:1;gap:0}
+.tnav-link{background:none;border:none;color:var(--text2);font-size:12px;padding:0 11px;cursor:pointer;line-height:38px;display:inline-block;transition:color .12s,background .12s;font-family:var(--f);white-space:nowrap}
+.tnav-link:hover{color:var(--text);text-decoration:none;background:rgba(255,255,255,.035)}
+.tnav-right{display:flex;align-items:center;gap:6px;margin-left:auto;flex-shrink:0}
+.btn{background:var(--bg3);border:1px solid var(--border2);color:var(--text2);padding:4px 12px;font-size:11px;transition:all .13s;white-space:nowrap}
+.btn:hover{border-color:#555;color:var(--text)}
+.btn-accent{background:var(--accent);border:1px solid var(--accent);color:#000;font-weight:bold;padding:4px 12px;font-size:11px}
+.btn-accent:hover{background:var(--accent-h);border-color:var(--accent-h)}
+.btn-del{color:var(--text3);border-color:var(--border)}
+.btn-del:hover{border-color:var(--red);color:var(--red)}
+
+#wrap{display:flex;min-height:calc(100vh - 38px)}
+#sidebar{width:172px;flex-shrink:0;background:var(--bg2);border-right:1px solid var(--border);padding:12px 0}
+#content{flex:1;min-width:0;padding:16px}
+#aside{width:192px;flex-shrink:0;border-left:1px solid var(--border);background:var(--bg2);padding:12px}
+
+.sb-sec{margin-bottom:16px}
+.sb-hd{font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:1.5px;padding:2px 13px 6px}
+.sb-a{display:block;padding:6px 13px;color:var(--text2);font-size:12px;cursor:pointer;border-left:2px solid transparent;transition:all .1s;user-select:none}
+.sb-a:hover{color:var(--text);background:rgba(255,255,255,.03)}
+.sb-a.on{color:var(--accent);border-left-color:var(--accent);background:rgba(212,168,67,.05)}
+
+.view{display:none}.view.active{display:block}
+.pg-bar{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--border);padding-bottom:10px;margin-bottom:12px}
+.pg-bar h2{font-size:13px;font-weight:bold;color:var(--text)}
+
+.pt-wrap{border:1px solid var(--border);border-radius:2px;overflow:hidden}
+.pt-head{display:grid;grid-template-columns:minmax(0,3fr) 110px 80px 80px 110px;background:var(--bg3);padding:6px 10px;font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:.6px;border-bottom:1px solid var(--border)}
+.pt-row{display:grid;grid-template-columns:minmax(0,3fr) 110px 80px 80px 110px;padding:7px 10px;font-size:12px;cursor:pointer;transition:background .08s;align-items:center;background:var(--bg2);border-bottom:1px solid var(--border)}
+.pt-row:last-child{border-bottom:none}
+.pt-row:hover{background:var(--bg3)}
+.pt-title{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--text)}
+.pt-row:hover .pt-title{color:var(--accent)}
+.pt-author a{color:var(--accent);font-size:11px}
+.pt-date{color:var(--text3);font-size:11px}
+.vis{font-size:10px;padding:2px 6px;border-radius:2px;display:inline-block;letter-spacing:.2px}
+.v-pub{background:rgba(61,153,96,.12);color:#4aaa70;border:1px solid rgba(61,153,96,.22)}
+.v-pri{background:rgba(192,64,64,.12);color:#d06060;border:1px solid rgba(192,64,64,.22)}
+.v-unl{background:rgba(68,130,176,.12);color:#6ab0d8;border:1px solid rgba(68,130,176,.22)}
+
+.pv-box{border:1px solid var(--border);border-radius:2px;overflow:hidden}
+.pv-head{background:var(--bg3);border-bottom:1px solid var(--border);padding:10px 14px;display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.pv-title{font-size:14px;color:var(--text);font-weight:bold;margin-bottom:5px}
+.pv-meta{font-size:11px;color:var(--text3)}
+.pv-meta a{color:var(--accent);font-size:11px}
+.pv-toolbar{background:var(--bg2);border-bottom:1px solid var(--border);padding:6px 10px;display:flex;gap:5px;align-items:center}
+.pv-pre-wrap{overflow-x:auto}
+.pv-pre{font-family:'Courier New',Courier,monospace;font-size:12px;line-height:1.65;color:var(--text);padding:8px 0;counter-reset:ln;min-width:max-content}
+.ln{display:block}
+.ln::before{counter-increment:ln;content:counter(ln);display:inline-block;min-width:46px;text-align:right;color:var(--text3);font-size:11px;border-right:1px solid var(--border);margin-right:14px;padding-right:8px;user-select:none}
+.ln:hover{background:rgba(255,255,255,.02)}
+
+.cr-form{max-width:900px}
+.field-row{display:flex;gap:10px;margin-bottom:10px;flex-wrap:wrap;align-items:flex-end}
+.field{display:flex;flex-direction:column;gap:4px}
+.field label{font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:.5px}
+.field input,.field select,.field textarea{width:100%}
+.fgrow{flex:1;min-width:160px}
+.cr-editor{width:100%;min-height:420px;font-family:'Courier New',Courier,monospace;font-size:12px;line-height:1.6;resize:vertical;padding:10px}
+.submit-row{display:flex;gap:8px;margin-top:12px;align-items:center}
+.err-msg{color:var(--red);font-size:11px;display:none}
+
+.aside-hd{font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:1.2px;padding-bottom:6px;margin-bottom:8px;border-bottom:1px solid var(--border)}
+.stat-box{border:1px solid var(--border);border-radius:2px;overflow:hidden;margin-bottom:14px}
+.stat-r{display:flex;justify-content:space-between;padding:6px 9px;border-bottom:1px solid var(--border);font-size:11px}
+.stat-r:last-child{border-bottom:none}
+.stat-k{color:var(--text3)}.stat-v{color:var(--text);font-weight:bold}
+.mem-row{display:flex;align-items:center;gap:7px;padding:5px 0;border-bottom:1px solid var(--border)}
+.mem-row:last-child{border-bottom:none}
+.mem-pfp{width:22px;height:22px;border-radius:2px;flex-shrink:0;background:var(--bg3);border:1px solid var(--border);overflow:hidden;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:bold;color:var(--text3)}
+.mem-pfp img{width:100%;height:100%;object-fit:cover;display:block}
+
+.prof-banner{width:100%;height:155px;background:var(--bg3);border:1px solid var(--border);border-bottom:none;border-radius:2px 2px 0 0;position:relative;overflow:hidden}
+.prof-banner-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;display:block}
+.prof-banner-hint{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:11px;color:var(--text3);pointer-events:none}
+.prof-banner-edit{position:absolute;inset:0;background:rgba(0,0,0,.52);display:flex;align-items:center;justify-content:center;gap:6px;font-size:11px;color:var(--accent);letter-spacing:.5px;text-transform:uppercase;opacity:0;transition:opacity .15s;cursor:pointer;pointer-events:none}
+.prof-banner.editable{cursor:pointer}
+.prof-banner.editable:hover .prof-banner-edit{opacity:1;pointer-events:auto}
+.prof-card{background:var(--bg2);border:1px solid var(--border);border-top:none;padding:0 16px 16px;border-radius:0 0 2px 2px}
+.prof-pfp-row{display:flex;align-items:flex-end;justify-content:space-between;margin-bottom:12px}
+.prof-pfp-wrap{position:relative;margin-top:-36px;display:inline-block;cursor:default}
+.prof-pfp-wrap.editable{cursor:pointer}
+.prof-pfp-img,.prof-pfp-ph{width:72px;height:72px;border:3px solid var(--bg2);border-radius:3px;display:block}
+.prof-pfp-img{object-fit:cover;object-position:center}
+.prof-pfp-ph{background:var(--bg4);display:flex;align-items:center;justify-content:center;font-size:28px;color:var(--text3);font-weight:bold}
+.prof-pfp-edit{position:absolute;inset:3px;background:rgba(0,0,0,.58);border-radius:1px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:10px;color:var(--accent);line-height:1.4;opacity:0;transition:opacity .15s;pointer-events:none}
+.prof-pfp-wrap.editable:hover .prof-pfp-edit{opacity:1;pointer-events:auto}
+.prof-name{font-size:15px;font-weight:bold;color:var(--text);margin-bottom:3px}
+.prof-handle{font-size:11px;color:var(--text3);margin-bottom:8px}
+.prof-bio{font-size:12px;color:var(--text2);line-height:1.55;margin-bottom:10px;max-width:560px;word-break:break-word}
+.prof-stats-row{display:flex;gap:20px;font-size:11px;color:var(--text3)}
+.prof-stats-row strong{color:var(--text);font-size:13px;display:block}
+.prof-tabs{display:flex;background:var(--bg2);border:1px solid var(--border);border-top:none;margin-bottom:0}
+.ptab{padding:8px 15px;font-size:12px;color:var(--text3);cursor:pointer;border-bottom:2px solid transparent;transition:all .12s;user-select:none}
+.ptab:hover{color:var(--text)}
+.ptab.on{color:var(--accent);border-bottom-color:var(--accent)}
+
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:600;display:flex;align-items:center;justify-content:center}
+.modal-bg.hidden{display:none}
+.modal{background:var(--bg2);border:1px solid var(--border2);border-radius:3px;width:400px;max-width:95vw;max-height:92vh;overflow-y:auto;padding:20px;position:relative}
+.modal-title{font-size:13px;font-weight:bold;color:var(--text);margin-bottom:14px;padding-bottom:10px;border-bottom:1px solid var(--border)}
+.modal-x{position:absolute;top:12px;right:14px;background:none;border:none;color:var(--text3);font-size:17px;line-height:1;transition:color .1s}
+.modal-x:hover{color:var(--text)}
+.modal-field{margin-bottom:11px}
+.modal-field label{display:block;margin-bottom:4px;font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:.5px}
+.modal-field input,.modal-field textarea{width:100%}
+.modal-footer{display:flex;gap:7px;justify-content:flex-end;margin-top:15px}
+.auth-tabs{display:flex;border-bottom:1px solid var(--border);margin-bottom:14px}
+.auth-tab{background:none;border:none;color:var(--text3);font-size:12px;padding:5px 13px;cursor:pointer;border-bottom:2px solid transparent;font-family:var(--f);transition:all .12s}
+.auth-tab.on{color:var(--accent);border-bottom-color:var(--accent)}
+.msg-e,.msg-s{font-size:11px;padding:6px 9px;margin-bottom:10px;border-radius:2px;display:none}
+.msg-e{background:rgba(192,64,64,.1);border:1px solid rgba(192,64,64,.28);color:#d07070}
+.msg-s{background:rgba(61,153,96,.1);border:1px solid rgba(61,153,96,.28);color:#5cbf80}
+.msg-e.show,.msg-s.show{display:block}
+.upload-spinner{display:none;position:absolute;inset:0;background:rgba(0,0,0,.6);align-items:center;justify-content:center;font-size:11px;color:var(--accent);letter-spacing:.5px}
+.upload-spinner.show{display:flex}
+
+#toast{position:fixed;bottom:20px;right:20px;z-index:9999;background:var(--bg2);border:1px solid var(--border2);border-radius:2px;color:var(--text);font-size:11px;padding:8px 15px;opacity:0;transform:translateY(6px);pointer-events:none;transition:all .2s;max-width:280px}
+#toast.show{opacity:1;transform:translateY(0)}
+#toast.ok{border-color:#3d9960;color:#5cbf80}
+#toast.bad{border-color:var(--red);color:#d07070}
+
+.empty-s{padding:28px;text-align:center;color:var(--text3);font-size:12px;border:1px solid var(--border);border-top:none;background:var(--bg2)}
+.empty-s-first{border-top:1px solid var(--border)}
+.loading-row{padding:20px;text-align:center;color:var(--text3);font-size:11px;background:var(--bg2);border:1px solid var(--border);border-top:none}
+.hfi{display:none!important}
+
+.badges{display:inline-flex;flex-wrap:wrap;gap:4px;vertical-align:middle}
+.badge{width:20px;height:20px;display:inline-block;object-fit:contain;flex-shrink:0}
+#prof-badges{margin-bottom:10px}
+.adm{display:grid;grid-template-columns:220px minmax(0,1fr);gap:12px;align-items:start}
+.adm-box{border:1px solid var(--border);background:var(--bg2);border-radius:2px;padding:12px;margin-bottom:12px}
+.adm-list{max-height:460px;overflow-y:auto;margin-top:8px}
+.adm-list a{display:block;padding:5px 6px;border-bottom:1px solid var(--border);overflow:hidden;text-overflow:ellipsis}
+.adm-list a.on{background:var(--bg4)}
+.adm-box .field{margin-bottom:9px}
+.adm-checks{display:flex;flex-wrap:wrap;gap:10px}
+.adm-checks label{display:flex;align-items:center;gap:4px;font-size:11px;color:var(--text)}
+.adm-row{display:flex;gap:7px;flex-wrap:wrap;align-items:center}
+@media(max-width:700px){.adm{grid-template-columns:1fr}.adm-list{max-height:180px}}
+
+.users-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px}
+.users-grid .loading-row,.users-grid .empty-s{grid-column:1/-1;border-top:1px solid var(--border)}
+.user-card{display:flex;align-items:center;gap:10px;padding:10px;background:var(--bg2);border:1px solid var(--border);border-radius:2px;min-width:0}
+.user-card:hover{background:var(--bg3);border-color:var(--border2);text-decoration:none}
+.user-card .mem-pfp{width:36px;height:36px;font-size:14px}
+.user-info{min-width:0}
+.user-info div{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.user-name{color:var(--text);font-weight:bold;font-size:12px}
+.user-sub{color:var(--text3);font-size:11px}
+
+@media(max-width:800px){
+  #sidebar,#aside{display:none}
+  .pt-head,.pt-row{grid-template-columns:minmax(0,1fr) 90px}
+  .pt-head>*:nth-child(n+3),.pt-row>*:nth-child(n+3){display:none}
+  #topbar{padding:0 8px}
+  #logo{margin-right:4px}
+  #logo span,#nav-right>span{display:none}
+  .tnav-link{padding:0 6px}
+}
+@media(max-width:520px){
+  #topbar{flex-wrap:wrap;height:auto}
+  #logo{line-height:38px}
+  .tnav{order:3;flex-basis:100%;border-top:1px solid var(--border)}
+}
+.adm{display:grid;grid-template-columns:220px minmax(0,1fr);gap:12px;align-items:start}
+.adm-box{border:1px solid var(--border);background:var(--bg2);border-radius:2px;padding:12px;margin-bottom:12px}
+.adm-list{max-height:460px;overflow-y:auto;margin-top:8px}
+.adm-list a{display:block;padding:5px 6px;border-bottom:1px solid var(--border);overflow:hidden;text-overflow:ellipsis}
+.adm-list a.on{background:var(--bg4)}
+.adm-box .field{margin-bottom:9px}
+.adm-checks{display:flex;flex-wrap:wrap;gap:10px}
+.adm-checks label{display:flex;align-items:center;gap:4px;font-size:11px;color:var(--text)}
+.adm-row{display:flex;gap:7px;flex-wrap:wrap;align-items:center}
+@media(max-width:700px){.adm{grid-template-columns:1fr}.adm-list{max-height:180px}}
+main{max-width:980px;margin:0 auto;padding:16px}
+#login{max-width:320px;margin:60px auto}
+.badge{flex-shrink:0}
+</style>
+</head>
+<body>
+
+<div id="topbar">
+  <a id="logo" href="/">kittybin<span>.lat</span></a>
+  <div class="tnav"><a class="tnav-link" href="/">Back to site</a></div>
+  <div class="tnav-right"><button class="btn btn-del" id="logout" onclick="doLogout()" style="display:none">Logout</button></div>
+</div>
+
+<main>
+  <p id="status">Loading...</p>
+
+  <form class="adm-box" id="login" style="display:none" onsubmit="doLogin(event)">
+    <div class="field"><label>Email</label><input type="email" id="l-email" required autocomplete="username"></div>
+    <div class="field"><label>Password</label><input type="password" id="l-pass" required autocomplete="current-password"></div>
+    <button class="btn-accent" style="width:100%;padding:7px">Login</button>
+  </form>
+
+  <div class="view" id="view-admin">
+    <div class="pg-bar"><h2>Manage users and badges</h2></div>
+    <div class="adm">
+      <div class="adm-box">
+        <input type="search" id="adm-search" placeholder="Find a user..." oninput="adminList()" style="width:100%">
+        <div class="adm-list" id="adm-list"></div>
+      </div>
+      <div>
+        <div class="adm-box" id="adm-edit" style="display:none">
+          <div class="field"><label>Username</label><input id="a-user" maxlength="30"></div>
+          <div class="field"><label>Display name</label><input id="a-name" maxlength="40"></div>
+          <div class="field"><label>Bio</label><textarea id="a-bio" maxlength="500" rows="3"></textarea></div>
+          <div class="field"><label>Avatar (link or upload)</label><input id="a-avatar" placeholder="https://..."><input type="file" accept="image/png,image/jpeg,image/gif,image/webp" onchange="adminUpload(this,'avatars','a-avatar')"></div>
+          <div class="field"><label>Banner (link or upload)</label><input id="a-banner" placeholder="https://..."><input type="file" accept="image/png,image/jpeg,image/gif,image/webp" onchange="adminUpload(this,'banners','a-banner')"></div>
+          <div class="field"><label>Join date</label><input type="date" id="a-joined"></div>
+          <div class="field"><label>Badges</label><div class="adm-checks" id="a-badges"></div></div>
+          <div class="adm-row">
+            <button class="btn-accent" onclick="adminSave()">Save user</button>
+            <button class="btn btn-del" onclick="adminWipe()">Delete their pastes</button>
+            <button class="btn btn-del" onclick="adminDeleteUser()">Delete account</button>
+          </div>
+        </div>
+        <div class="adm-box">
+          <div class="aside-hd">Badges</div>
+          <div class="adm-row">
+            <input id="b-name" placeholder="New badge name" maxlength="40">
+            <input type="file" id="b-file" accept="image/png,image/gif,image/webp">
+            <button class="btn" onclick="adminAddBadge()">Add badge</button>
+          </div>
+          <div id="adm-badges" style="margin-top:8px"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<div id="toast"></div>
+
+<script>
+/* ---------- SUPABASE ---------- */
+const { createClient } = supabase;
+const sb = createClient(
+  'https://bpcxhbwbhftkkfcbdppu.supabase.co',
+  'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJwY3hoYndiaGZ0a2tmY2JkcHB1Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTgxNDExMjAsImV4cCI6MjExMzcxNzEyMH0.GJxUaV6K-HFyIO0ISKBLbtrQRJiXMYV9ZbzV0UTVr1M'
+);
+
+let ME = null;
+
+// Supabase returns a limited number of rows per request, so read in batches
+async function fetchAll(table, columns, order1, order2) {
+  const all = [];
+  for (;;) {
+    const {data, error} = await sb.from(table).select(columns)
+      .order(order1).order(order2).range(all.length, all.length + 999);
+    if (error) return null;
+    if (!data.length) return all;
+    all.push(...data);
+  }
+}
+
+/* ============================================================
+   BADGES (built-in icons: [colour, shape])
+============================================================ */
+const BADGE_ICONS = {
+  owner:     ['#d4a843', '<path d="M5 16 4 7l5 4 3-6 3 6 5-4-1 9z"/><path d="M5 18h14v2H5z"/>'],
+  staff:     ['#c04040', '<path d="M12 3 5 6v5c0 5 3 8 7 10 4-2 7-5 7-10V6z"/>'],
+  developer: ['#4482b0', '<path d="m9 7-6 5 6 5 1.5-1.7L6.5 12l4-3.3zm6 0-1.5 1.7 4 3.3-4 3.3L15 17l6-5z"/>'],
+  verified:  ['#3d9960', '<path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm-1.5 14L6 11.5 7.5 10l3 3 6-6L18 8.5z"/>'],
+  partner:   ['#8a6fd1', '<path d="M9 6a6 6 0 1 0 0 12A6 6 0 0 0 9 6zm6 0a6 6 0 0 0-2 .4 8 8 0 0 1 0 11.2A6 6 0 1 0 15 6z"/>'],
+  bughunter: ['#6a9f3a', '<path d="M9 5a3 3 0 0 1 6 0zM7 8h10v7a5 5 0 0 1-10 0zM2 11h4v2H2zm16 0h4v2h-4zM3 6l4 3-1 1.5L2 7.5zm18 0 1 1.5-4 3L17 9zM6 16l1 1.500L3 20l-1-1.500zm12 0 4 2.500-1 1.500-4-2.500z"/>'],
+  vip:       ['#3fb5c4', '<path d="M7 4h10l5 6-10 11L2 10z"/>'],
+  supporter: ['#d45d8c', '<path d="M12 21C5 15 2 12 2 8a5 5 0 0 1 10-2 5 5 0 0 1 10 2c0 4-3 7-10 13z"/>'],
+  og:        ['#d9822b', '<path d="m12 2 3 6.5 7 .8-5.200 4.800 1.400 7L12 17.500 5.800 21l1.400-7L2 9.300l7-.8z"/>'],
+};
+
+function badgeIcon(b) {
+  const title = escH(b.name);
+  if (b.image_url) return `<img class="badge" src="${escH(b.image_url)}" alt="${title}" title="${title}">`;
+  const [colour, shape] = BADGE_ICONS[b.id] || ['#888', '<circle cx="12" cy="12" r="8"/>'];
+  return `<svg class="badge" viewBox="0 0 24 24" fill="${colour}" role="img" aria-label="${title}"><title>${title}</title>${shape}</svg>`;
+}
+function badgeHtml(list) {
+  const rows = (list || []).filter(Boolean).sort((a, b) => a.sort - b.sort);
+  return rows.length ? `<span class="badges">${rows.map(badgeIcon).join('')}</span>` : '';
+}
+
+/* ============================================================
+   ADMIN PANEL (the database checks every action; this is just the screen)
+============================================================ */
+let _admUsers = [], _admBadges = [], _admSel = null, _admHas = [];
+const el = id => document.getElementById(id);
+function fail(error) { if (error) toast(error.message, 'bad'); return !!error; }
+
+async function loadAdmin() {
+  _admUsers = (await fetchAll('profiles', '*', 'username', 'id')) || [];
+  const {data, error} = await sb.from('badges').select('*').order('sort');
+  if (fail(error)) return;
+  _admBadges = data;
+  adminList();
+  adminBadgeList();
+  if (_admSel) await adminPick(_admSel.id);
+}
+
+function adminList() {
+  const term = el('adm-search').value.trim().toLowerCase();
+  el('adm-list').innerHTML = _admUsers
+    .filter(u => u.username.includes(term) || (u.display_name || '').toLowerCase().includes(term))
+    .map(u => `<a class="${_admSel?.id === u.id ? 'on' : ''}" onclick="adminPick('${u.id}')">@${escH(u.username)}</a>`)
+    .join('') || 'No users found.';
+}
+
+async function adminPick(id) {
+  _admSel = _admUsers.find(u => u.id === id) || null;
+  el('adm-edit').style.display = 'none';
+  adminList();
+  if (!_admSel) return;
+  const {data, error} = await sb.from('user_badges').select('badge_id').eq('user_id', id);
+  if (fail(error) || _admSel?.id !== id) return;
+  _admHas = data.map(r => r.badge_id);
+  el('a-user').value   = _admSel.username;
+  el('a-name').value   = _admSel.display_name || '';
+  el('a-bio').value    = _admSel.bio || '';
+  el('a-avatar').value = _admSel.avatar_url || '';
+  el('a-banner').value = _admSel.banner_url || '';
+  el('a-joined').value = _admSel.created_at.slice(0, 10);
+  el('a-badges').innerHTML = _admBadges.map(b => `
+    <label><input type="checkbox" value="${escH(b.id)}" ${_admHas.includes(b.id) ? 'checked' : ''}>${badgeIcon(b)}${escH(b.name)}</label>`).join('');
+  el('adm-edit').style.display = 'block';
+}
+
+async function adminSave() {
+  const u = _admSel;
+  if (!u) return;
+  const date = el('a-joined').value;
+  const {error} = await sb.rpc('admin_update_user', {
+    p_id: u.id,
+    p_username: sanitizeUser(el('a-user').value),
+    p_display_name: el('a-name').value.trim(),
+    p_bio: el('a-bio').value.trim(),
+    p_avatar_url: el('a-avatar').value.trim(),
+    p_banner_url: el('a-banner').value.trim(),
+    // only send the date if it was changed
+    p_created_at: date && date !== u.created_at.slice(0, 10) ? date + 'T12:00:00Z' : null,
+  });
+  if (fail(error)) return;
+
+  const want = [...document.querySelectorAll('#a-badges input:checked')].map(i => i.value);
+  const add = want.filter(b => !_admHas.includes(b)).map(b => ({user_id: u.id, badge_id: b}));
+  const drop = _admHas.filter(b => !want.includes(b));
+  if (add.length && fail((await sb.from('user_badges').insert(add)).error)) return;
+  if (drop.length && fail((await sb.from('user_badges').delete().eq('user_id', u.id).in('badge_id', drop)).error)) return;
+
+  await loadAdmin();
+  toast('User saved', 'ok');
+}
+
+async function adminWipe() {
+  if (!_admSel || !confirm('Delete ALL pastes by @' + _admSel.username + '?')) return;
+  const {error} = await sb.rpc('admin_delete_pastes', {p_user: _admSel.id});
+  if (!fail(error)) { toast('Pastes deleted', 'ok'); }
+}
+
+async function adminDeleteUser() {
+  if (!_admSel) return;
+  const typed = prompt('This cannot be undone. Type ' + _admSel.username + ' to delete the account:');
+  if (typed !== _admSel.username) return;
+  const {error} = await sb.rpc('admin_delete_user', {p_user: _admSel.id});
+  if (fail(error)) return;
+  _admSel = null;
+  el('adm-edit').style.display = 'none';
+  await loadAdmin();
+  toast('Account deleted', 'ok');
+}
+
+async function uploadMedia(file, path) {
+  const {error} = await sb.storage.from('user-media').upload(path, file, {upsert: true, contentType: file.type});
+  if (fail(error)) return null;
+  return sb.storage.from('user-media').getPublicUrl(path).data.publicUrl + '?v=' + Date.now();
+}
+const fileExt = f => f.name.split('.').pop().toLowerCase().replace(/[^a-z]/g, '') || 'png';
+
+async function adminUpload(input, folder, target) {
+  const file = input.files[0]; input.value = '';
+  if (!file || !_admSel) return;
+  const url = await uploadMedia(file, `${folder}/${_admSel.id}.${fileExt(file)}`);
+  if (url) { el(target).value = url; toast('Uploaded. Press Save user.', 'ok'); }
+}
+
+function adminBadgeList() {
+  el('adm-badges').innerHTML = _admBadges.map(b => `
+    <div class="mem-row">${badgeIcon(b)}<span style="flex:1">${escH(b.name)}</span>
+      <button class="btn btn-del" onclick="adminRemoveBadge('${escH(b.id)}')">Delete</button></div>`).join('');
+}
+
+async function adminAddBadge() {
+  const name = el('b-name').value.trim();
+  const file = el('b-file').files[0];
+  const id = sanitizeUser(name.replace(/\s+/g, '-'));
+  if (id.length < 2 || !file) { toast('Give the badge a name and an image', 'bad'); return; }
+  if (_admBadges.some(b => b.id === id)) { toast('A badge with that name exists', 'bad'); return; }
+  const url = await uploadMedia(file, `badges/${id}.${fileExt(file)}`);
+  if (!url) return;
+  const {error} = await sb.from('badges').insert({id, name, image_url: url});
+  if (fail(error)) return;
+  el('b-name').value = ''; el('b-file').value = '';
+  await loadAdmin();
+}
+
+async function adminRemoveBadge(id) {
+  if (!confirm('Delete this badge? It will be removed from everyone.')) return;
+  const {error} = await sb.from('badges').delete().eq('id', id);
+  if (!fail(error)) await loadAdmin();
+}
+
+/* ============================================================
+   LOGIN AND START-UP
+============================================================ */
+function sanitizeUser(s) { return (s || '').trim().toLowerCase().replace(/[^a-z0-9_-]/g, ''); }
+function escH(s) { return String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+
+let _toastTmr;
+function toast(msg, type) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className   = 'show' + (type ? ' ' + type : '');
+  clearTimeout(_toastTmr);
+  _toastTmr = setTimeout(() => { t.className = ''; }, 2800);
+}
+
+function show(message, form) {
+  el('status').textContent = message;
+  el('login').style.display = form ? 'block' : 'none';
+  el('view-admin').classList.remove('active');
+  el('logout').style.display = ME ? '' : 'none';
+}
+
+async function start() {
+  const {data: {session}} = await sb.auth.getSession();
+  ME = session?.user || null;
+  if (!ME) { show('Log in with an admin account.', true); return; }
+  const {data: isAdmin, error} = await sb.rpc('is_admin');
+  if (error) { show('Could not check your account: ' + error.message); return; }
+  if (isAdmin !== true) { show('This account is not an admin.'); return; }
+  show('');
+  el('view-admin').classList.add('active');
+  await loadAdmin();
+}
+
+async function doLogin(e) {
+  e.preventDefault();
+  const {error} = await sb.auth.signInWithPassword({email: el('l-email').value.trim(), password: el('l-pass').value});
+  if (!fail(error)) await start();
+}
+
+async function doLogout() {
+  await sb.auth.signOut();
+  location.reload();
+}
+
+start();
+</script>
+</body>
+</html>
