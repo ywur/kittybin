@@ -35,104 +35,56 @@ button{cursor:pointer;font-family:var(--f);font-size:12px;border-radius:2px}
 
 /* ===================== TOPBAR ===================== */
 #topbar{
-  background:var(--bg2);
-  border-bottom:1px solid var(--border);
-  display:flex;align-items:center;
-  padding:0 16px;height:38px;
-  position:sticky;top:0;z-index:400;
-  gap:6px;
+  background:var(--bg2);border-bottom:1px solid var(--border);
+  display:flex;align-items:center;padding:0 16px;height:38px;
+  position:sticky;top:0;z-index:400;gap:6px;
 }
-#logo{
-  font-size:16px;font-weight:bold;
-  color:var(--accent);cursor:pointer;
-  margin-right:16px;white-space:nowrap;
-  flex-shrink:0;
-}
+#logo{font-size:16px;font-weight:bold;color:var(--accent);cursor:pointer;margin-right:16px;white-space:nowrap;flex-shrink:0}
 #logo span{color:var(--text3)}
 .tnav{display:flex;align-items:center;flex:1;gap:0}
 .tnav-link{
-  background:none;border:none;color:var(--text2);
-  font-size:12px;padding:0 11px;cursor:pointer;
-  line-height:38px;display:inline-block;
-  transition:color .12s,background .12s;
-  font-family:var(--f);white-space:nowrap;
+  background:none;border:none;color:var(--text2);font-size:12px;
+  padding:0 11px;cursor:pointer;line-height:38px;display:inline-block;
+  transition:color .12s,background .12s;font-family:var(--f);white-space:nowrap;
 }
 .tnav-link:hover{color:var(--text);text-decoration:none;background:rgba(255,255,255,.035)}
 .tnav-right{display:flex;align-items:center;gap:6px;margin-left:auto;flex-shrink:0}
-.btn{
-  background:var(--bg3);border:1px solid var(--border2);
-  color:var(--text2);padding:4px 12px;
-  font-size:11px;transition:all .13s;white-space:nowrap;
-}
+.btn{background:var(--bg3);border:1px solid var(--border2);color:var(--text2);padding:4px 12px;font-size:11px;transition:all .13s;white-space:nowrap}
 .btn:hover{border-color:#555;color:var(--text)}
-.btn-accent{
-  background:var(--accent);border:1px solid var(--accent);
-  color:#000;font-weight:bold;padding:4px 12px;font-size:11px;
-}
+.btn-accent{background:var(--accent);border:1px solid var(--accent);color:#000;font-weight:bold;padding:4px 12px;font-size:11px}
 .btn-accent:hover{background:var(--accent-h);border-color:var(--accent-h)}
 .btn-del{color:var(--text3);border-color:var(--border)}
 .btn-del:hover{border-color:var(--red);color:var(--red)}
 
 /* ===================== LAYOUT ===================== */
 #wrap{display:flex;min-height:calc(100vh - 38px)}
-#sidebar{
-  width:172px;flex-shrink:0;
-  background:var(--bg2);
-  border-right:1px solid var(--border);
-  padding:12px 0;
-}
+#sidebar{width:172px;flex-shrink:0;background:var(--bg2);border-right:1px solid var(--border);padding:12px 0}
 #content{flex:1;min-width:0;padding:16px}
-#aside{
-  width:192px;flex-shrink:0;
-  border-left:1px solid var(--border);
-  background:var(--bg2);
-  padding:12px;
-}
+#aside{width:192px;flex-shrink:0;border-left:1px solid var(--border);background:var(--bg2);padding:12px}
 
 /* ===================== SIDEBAR ===================== */
 .sb-sec{margin-bottom:16px}
-.sb-hd{
-  font-size:10px;color:var(--text3);
-  text-transform:uppercase;letter-spacing:1.5px;
-  padding:2px 13px 6px;
-}
-.sb-a{
-  display:block;padding:6px 13px;
-  color:var(--text2);font-size:12px;
-  cursor:pointer;border-left:2px solid transparent;
-  transition:all .1s;user-select:none;
-}
+.sb-hd{font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:1.5px;padding:2px 13px 6px}
+.sb-a{display:block;padding:6px 13px;color:var(--text2);font-size:12px;cursor:pointer;border-left:2px solid transparent;transition:all .1s;user-select:none}
 .sb-a:hover{color:var(--text);background:rgba(255,255,255,.03)}
 .sb-a.on{color:var(--accent);border-left-color:var(--accent);background:rgba(212,168,67,.05)}
 
 /* ===================== VIEWS ===================== */
 .view{display:none}.view.active{display:block}
-
-/* ===================== PAGE TITLE ===================== */
-.pg-bar{
-  display:flex;align-items:center;justify-content:space-between;
-  border-bottom:1px solid var(--border);
-  padding-bottom:10px;margin-bottom:12px;
-}
+.pg-bar{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--border);padding-bottom:10px;margin-bottom:12px}
 .pg-bar h2{font-size:13px;font-weight:bold;color:var(--text)}
 
 /* ===================== PASTE TABLE ===================== */
 .pt-wrap{border:1px solid var(--border);border-radius:2px;overflow:hidden}
 .pt-head{
-  display:grid;
-  grid-template-columns: minmax(0,3fr) 110px 80px 80px 110px;
-  background:var(--bg3);
-  padding:6px 10px;
-  font-size:10px;color:var(--text3);
-  text-transform:uppercase;letter-spacing:.6px;
-  border-bottom:1px solid var(--border);
+  display:grid;grid-template-columns:minmax(0,3fr) 110px 80px 80px 110px;
+  background:var(--bg3);padding:6px 10px;font-size:10px;color:var(--text3);
+  text-transform:uppercase;letter-spacing:.6px;border-bottom:1px solid var(--border);
 }
 .pt-row{
-  display:grid;
-  grid-template-columns: minmax(0,3fr) 110px 80px 80px 110px;
-  padding:7px 10px;font-size:12px;cursor:pointer;
-  transition:background .08s;align-items:center;
-  background:var(--bg2);border-bottom:1px solid var(--border);
+  display:grid;grid-template-columns:minmax(0,3fr) 110px 80px 80px 110px;
+  padding:7px 10px;font-size:12px;cursor:pointer;transition:background .08s;
+  align-items:center;background:var(--bg2);border-bottom:1px solid var(--border);
 }
 .pt-row:last-child{border-bottom:none}
 .pt-row:hover{background:var(--bg3)}
@@ -140,7 +92,6 @@ button{cursor:pointer;font-family:var(--f);font-size:12px;border-radius:2px}
 .pt-row:hover .pt-title{color:var(--accent)}
 .pt-author a{color:var(--accent);font-size:11px}
 .pt-date{color:var(--text3);font-size:11px}
-
 .vis{font-size:10px;padding:2px 6px;border-radius:2px;display:inline-block;letter-spacing:.2px}
 .v-pub{background:rgba(61,153,96,.12);color:#4aaa70;border:1px solid rgba(61,153,96,.22)}
 .v-pri{background:rgba(192,64,64,.12);color:#d06060;border:1px solid rgba(192,64,64,.22)}
@@ -148,33 +99,15 @@ button{cursor:pointer;font-family:var(--f);font-size:12px;border-radius:2px}
 
 /* ===================== PASTE VIEW ===================== */
 .pv-box{border:1px solid var(--border);border-radius:2px;overflow:hidden}
-.pv-head{
-  background:var(--bg3);border-bottom:1px solid var(--border);
-  padding:10px 14px;
-  display:flex;align-items:flex-start;justify-content:space-between;gap:12px;
-}
+.pv-head{background:var(--bg3);border-bottom:1px solid var(--border);padding:10px 14px;display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
 .pv-title{font-size:14px;color:var(--text);font-weight:bold;margin-bottom:5px}
 .pv-meta{font-size:11px;color:var(--text3)}
 .pv-meta a{color:var(--accent);font-size:11px}
-.pv-toolbar{
-  background:var(--bg2);border-bottom:1px solid var(--border);
-  padding:6px 10px;display:flex;gap:5px;align-items:center;
-}
+.pv-toolbar{background:var(--bg2);border-bottom:1px solid var(--border);padding:6px 10px;display:flex;gap:5px;align-items:center}
 .pv-pre-wrap{overflow-x:auto}
-.pv-pre{
-  font-family:'Courier New',Courier,monospace;font-size:12px;
-  line-height:1.65;color:var(--text);padding:8px 0;
-  counter-reset:ln;min-width:max-content;
-}
+.pv-pre{font-family:'Courier New',Courier,monospace;font-size:12px;line-height:1.65;color:var(--text);padding:8px 0;counter-reset:ln;min-width:max-content}
 .ln{display:block}
-.ln::before{
-  counter-increment:ln;content:counter(ln);
-  display:inline-block;min-width:46px;text-align:right;
-  color:var(--text3);font-size:11px;
-  border-right:1px solid var(--border);
-  margin-right:14px;padding-right:8px;
-  user-select:none;
-}
+.ln::before{counter-increment:ln;content:counter(ln);display:inline-block;min-width:46px;text-align:right;color:var(--text3);font-size:11px;border-right:1px solid var(--border);margin-right:14px;padding-right:8px;user-select:none}
 .ln:hover{background:rgba(255,255,255,.02)}
 
 /* ===================== CREATE ===================== */
@@ -184,231 +117,78 @@ button{cursor:pointer;font-family:var(--f);font-size:12px;border-radius:2px}
 .field label{font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:.5px}
 .field input,.field select,.field textarea{width:100%}
 .fgrow{flex:1;min-width:160px}
-.cr-editor{
-  width:100%;min-height:420px;
-  font-family:'Courier New',Courier,monospace;
-  font-size:12px;line-height:1.6;resize:vertical;padding:10px;
-}
+.cr-editor{width:100%;min-height:420px;font-family:'Courier New',Courier,monospace;font-size:12px;line-height:1.6;resize:vertical;padding:10px}
 .submit-row{display:flex;gap:8px;margin-top:12px;align-items:center}
 .err-msg{color:var(--red);font-size:11px;display:none}
 
 /* ===================== ASIDE ===================== */
-.aside-hd{
-  font-size:10px;color:var(--text3);
-  text-transform:uppercase;letter-spacing:1.2px;
-  padding-bottom:6px;margin-bottom:8px;
-  border-bottom:1px solid var(--border);
-}
-.stat-box{
-  border:1px solid var(--border);border-radius:2px;
-  overflow:hidden;margin-bottom:14px;
-}
-.stat-r{
-  display:flex;justify-content:space-between;
-  padding:6px 9px;border-bottom:1px solid var(--border);
-  font-size:11px;
-}
+.aside-hd{font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:1.2px;padding-bottom:6px;margin-bottom:8px;border-bottom:1px solid var(--border)}
+.stat-box{border:1px solid var(--border);border-radius:2px;overflow:hidden;margin-bottom:14px}
+.stat-r{display:flex;justify-content:space-between;padding:6px 9px;border-bottom:1px solid var(--border);font-size:11px}
 .stat-r:last-child{border-bottom:none}
-.stat-k{color:var(--text3)}
-.stat-v{color:var(--text);font-weight:bold}
-.mem-row{
-  display:flex;align-items:center;gap:7px;
-  padding:5px 0;border-bottom:1px solid var(--border);
-}
+.stat-k{color:var(--text3)}.stat-v{color:var(--text);font-weight:bold}
+.mem-row{display:flex;align-items:center;gap:7px;padding:5px 0;border-bottom:1px solid var(--border)}
 .mem-row:last-child{border-bottom:none}
-.mem-pfp{
-  width:22px;height:22px;border-radius:2px;flex-shrink:0;
-  background:var(--bg3);border:1px solid var(--border);
-  overflow:hidden;display:flex;align-items:center;justify-content:center;
-  font-size:10px;font-weight:bold;color:var(--text3);
-}
+.mem-pfp{width:22px;height:22px;border-radius:2px;flex-shrink:0;background:var(--bg3);border:1px solid var(--border);overflow:hidden;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:bold;color:var(--text3)}
 .mem-pfp img{width:100%;height:100%;object-fit:cover;display:block}
 
 /* ===================== PROFILE ===================== */
-.prof-banner{
-  width:100%;height:155px;
-  background:var(--bg3);
-  border:1px solid var(--border);border-bottom:none;
-  border-radius:2px 2px 0 0;
-  position:relative;overflow:hidden;
-}
-.prof-banner-img{
-  position:absolute;inset:0;
-  width:100%;height:100%;
-  object-fit:cover;
-  object-position:center;
-  display:block;
-}
-.prof-banner-hint{
-  position:absolute;inset:0;
-  display:flex;align-items:center;justify-content:center;
-  font-size:11px;color:var(--text3);
-  pointer-events:none;
-}
-.prof-banner-edit{
-  position:absolute;inset:0;
-  background:rgba(0,0,0,.52);
-  display:flex;align-items:center;justify-content:center;
-  gap:6px;font-size:11px;color:var(--accent);
-  letter-spacing:.5px;text-transform:uppercase;
-  opacity:0;transition:opacity .15s;cursor:pointer;
-  pointer-events:none;
-}
+.prof-banner{width:100%;height:155px;background:var(--bg3);border:1px solid var(--border);border-bottom:none;border-radius:2px 2px 0 0;position:relative;overflow:hidden}
+.prof-banner-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;display:block}
+.prof-banner-hint{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:11px;color:var(--text3);pointer-events:none}
+.prof-banner-edit{position:absolute;inset:0;background:rgba(0,0,0,.52);display:flex;align-items:center;justify-content:center;gap:6px;font-size:11px;color:var(--accent);letter-spacing:.5px;text-transform:uppercase;opacity:0;transition:opacity .15s;cursor:pointer;pointer-events:none}
 .prof-banner.editable{cursor:pointer}
 .prof-banner.editable:hover .prof-banner-edit{opacity:1;pointer-events:auto}
-
-.prof-card{
-  background:var(--bg2);
-  border:1px solid var(--border);border-top:none;
-  padding:0 16px 16px;
-  border-radius:0 0 2px 2px;
-}
-.prof-pfp-row{
-  display:flex;align-items:flex-end;
-  justify-content:space-between;
-  margin-bottom:12px;
-}
-.prof-pfp-wrap{
-  position:relative;
-  margin-top:-36px;
-  display:inline-block;
-  cursor:default;
-}
+.prof-card{background:var(--bg2);border:1px solid var(--border);border-top:none;padding:0 16px 16px;border-radius:0 0 2px 2px}
+.prof-pfp-row{display:flex;align-items:flex-end;justify-content:space-between;margin-bottom:12px}
+.prof-pfp-wrap{position:relative;margin-top:-36px;display:inline-block;cursor:default}
 .prof-pfp-wrap.editable{cursor:pointer}
-.prof-pfp-img,
-.prof-pfp-ph{
-  width:72px;height:72px;
-  border:3px solid var(--bg2);
-  border-radius:3px;
-  display:block;
-}
+.prof-pfp-img,.prof-pfp-ph{width:72px;height:72px;border:3px solid var(--bg2);border-radius:3px;display:block}
 .prof-pfp-img{object-fit:cover;object-position:center}
-.prof-pfp-ph{
-  background:var(--bg4);
-  display:flex;align-items:center;justify-content:center;
-  font-size:28px;color:var(--text3);font-weight:bold;
-}
-.prof-pfp-edit{
-  position:absolute;inset:3px;
-  background:rgba(0,0,0,.58);
-  border-radius:1px;
-  display:flex;flex-direction:column;align-items:center;justify-content:center;
-  font-size:10px;color:var(--accent);line-height:1.4;
-  opacity:0;transition:opacity .15s;
-  pointer-events:none;
-}
+.prof-pfp-ph{background:var(--bg4);display:flex;align-items:center;justify-content:center;font-size:28px;color:var(--text3);font-weight:bold}
+.prof-pfp-edit{position:absolute;inset:3px;background:rgba(0,0,0,.58);border-radius:1px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:10px;color:var(--accent);line-height:1.4;opacity:0;transition:opacity .15s;pointer-events:none}
 .prof-pfp-wrap.editable:hover .prof-pfp-edit{opacity:1;pointer-events:auto}
-
 .prof-name{font-size:15px;font-weight:bold;color:var(--text);margin-bottom:3px}
 .prof-handle{font-size:11px;color:var(--text3);margin-bottom:8px}
 .prof-bio{font-size:12px;color:var(--text2);line-height:1.55;margin-bottom:10px;max-width:560px;word-break:break-word}
 .prof-stats-row{display:flex;gap:20px;font-size:11px;color:var(--text3)}
 .prof-stats-row strong{color:var(--text);font-size:13px;display:block}
-
-.prof-tabs{
-  display:flex;background:var(--bg2);
-  border:1px solid var(--border);border-top:none;
-  margin-bottom:0;
-}
-.ptab{
-  padding:8px 15px;font-size:12px;color:var(--text3);
-  cursor:pointer;border-bottom:2px solid transparent;
-  transition:all .12s;user-select:none;
-}
+.prof-tabs{display:flex;background:var(--bg2);border:1px solid var(--border);border-top:none;margin-bottom:0}
+.ptab{padding:8px 15px;font-size:12px;color:var(--text3);cursor:pointer;border-bottom:2px solid transparent;transition:all .12s;user-select:none}
 .ptab:hover{color:var(--text)}
 .ptab.on{color:var(--accent);border-bottom-color:var(--accent)}
 
 /* ===================== MODALS ===================== */
-.modal-bg{
-  position:fixed;inset:0;
-  background:rgba(0,0,0,.75);
-  z-index:600;display:flex;
-  align-items:center;justify-content:center;
-}
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:600;display:flex;align-items:center;justify-content:center}
 .modal-bg.hidden{display:none}
-.modal{
-  background:var(--bg2);
-  border:1px solid var(--border2);
-  border-radius:3px;
-  width:400px;max-width:95vw;
-  max-height:92vh;overflow-y:auto;
-  padding:20px;position:relative;
-}
-.modal-title{
-  font-size:13px;font-weight:bold;color:var(--text);
-  margin-bottom:14px;padding-bottom:10px;
-  border-bottom:1px solid var(--border);
-}
-.modal-x{
-  position:absolute;top:12px;right:14px;
-  background:none;border:none;color:var(--text3);
-  font-size:17px;line-height:1;
-  transition:color .1s;
-}
+.modal{background:var(--bg2);border:1px solid var(--border2);border-radius:3px;width:400px;max-width:95vw;max-height:92vh;overflow-y:auto;padding:20px;position:relative}
+.modal-title{font-size:13px;font-weight:bold;color:var(--text);margin-bottom:14px;padding-bottom:10px;border-bottom:1px solid var(--border)}
+.modal-x{position:absolute;top:12px;right:14px;background:none;border:none;color:var(--text3);font-size:17px;line-height:1;transition:color .1s}
 .modal-x:hover{color:var(--text)}
 .modal-field{margin-bottom:11px}
-.modal-field label{
-  display:block;margin-bottom:4px;
-  font-size:10px;color:var(--text3);
-  text-transform:uppercase;letter-spacing:.5px;
-}
-.modal-field input,
-.modal-field textarea{width:100%}
+.modal-field label{display:block;margin-bottom:4px;font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:.5px}
+.modal-field input,.modal-field textarea{width:100%}
 .modal-footer{display:flex;gap:7px;justify-content:flex-end;margin-top:15px}
-
 .auth-tabs{display:flex;border-bottom:1px solid var(--border);margin-bottom:14px}
-.auth-tab{
-  background:none;border:none;color:var(--text3);
-  font-size:12px;padding:5px 13px;cursor:pointer;
-  border-bottom:2px solid transparent;
-  font-family:var(--f);transition:all .12s;
-}
+.auth-tab{background:none;border:none;color:var(--text3);font-size:12px;padding:5px 13px;cursor:pointer;border-bottom:2px solid transparent;font-family:var(--f);transition:all .12s}
 .auth-tab.on{color:var(--accent);border-bottom-color:var(--accent)}
-
-.msg-e,.msg-s{
-  font-size:11px;padding:6px 9px;
-  margin-bottom:10px;border-radius:2px;display:none;
-}
+.msg-e,.msg-s{font-size:11px;padding:6px 9px;margin-bottom:10px;border-radius:2px;display:none}
 .msg-e{background:rgba(192,64,64,.1);border:1px solid rgba(192,64,64,.28);color:#d07070}
 .msg-s{background:rgba(61,153,96,.1);border:1px solid rgba(61,153,96,.28);color:#5cbf80}
 .msg-e.show,.msg-s.show{display:block}
-
-.upload-spinner{
-  display:none;position:absolute;inset:0;
-  background:rgba(0,0,0,.6);
-  align-items:center;justify-content:center;
-  font-size:11px;color:var(--accent);
-  letter-spacing:.5px;
-}
+.upload-spinner{display:none;position:absolute;inset:0;background:rgba(0,0,0,.6);align-items:center;justify-content:center;font-size:11px;color:var(--accent);letter-spacing:.5px}
 .upload-spinner.show{display:flex}
 
-#toast{
-  position:fixed;bottom:20px;right:20px;z-index:9999;
-  background:var(--bg2);border:1px solid var(--border2);
-  border-radius:2px;color:var(--text);
-  font-size:11px;padding:8px 15px;
-  opacity:0;transform:translateY(6px);
-  pointer-events:none;transition:all .2s;
-  max-width:280px;
-}
+/* ===================== TOAST ===================== */
+#toast{position:fixed;bottom:20px;right:20px;z-index:9999;background:var(--bg2);border:1px solid var(--border2);border-radius:2px;color:var(--text);font-size:11px;padding:8px 15px;opacity:0;transform:translateY(6px);pointer-events:none;transition:all .2s;max-width:280px}
 #toast.show{opacity:1;transform:translateY(0)}
 #toast.ok{border-color:#3d9960;color:#5cbf80}
 #toast.bad{border-color:var(--red);color:#d07070}
 
-.empty-s{
-  padding:28px;text-align:center;
-  color:var(--text3);font-size:12px;
-  border:1px solid var(--border);border-top:none;
-  background:var(--bg2);
-}
+/* ===================== EMPTY / LOADING ===================== */
+.empty-s{padding:28px;text-align:center;color:var(--text3);font-size:12px;border:1px solid var(--border);border-top:none;background:var(--bg2)}
 .empty-s-first{border-top:1px solid var(--border)}
-
-.loading-row{
-  padding:20px;text-align:center;color:var(--text3);
-  font-size:11px;background:var(--bg2);
-  border:1px solid var(--border);border-top:none;
-}
-
+.loading-row{padding:20px;text-align:center;color:var(--text3);font-size:11px;background:var(--bg2);border:1px solid var(--border);border-top:none}
 .hfi{display:none!important}
 
 @media(max-width:800px){
@@ -465,9 +245,7 @@ button{cursor:pointer;font-family:var(--f);font-size:12px;border-radius:2px}
   <div class="view active" id="view-home">
     <div class="pg-bar"><h2>Recent Public Pastes</h2></div>
     <div class="pt-wrap">
-      <div class="pt-head">
-        <div>Title</div><div>Author</div><div>Visibility</div><div>Syntax</div><div>Date</div>
-      </div>
+      <div class="pt-head"><div>Title</div><div>Author</div><div>Visibility</div><div>Syntax</div><div>Date</div></div>
       <div id="feed-rows"><div class="loading-row">Loading...</div></div>
     </div>
   </div>
@@ -476,9 +254,7 @@ button{cursor:pointer;font-family:var(--f);font-size:12px;border-radius:2px}
   <div class="view" id="view-archive">
     <div class="pg-bar"><h2>Paste Archive</h2></div>
     <div class="pt-wrap">
-      <div class="pt-head">
-        <div>Title</div><div>Author</div><div>Visibility</div><div>Syntax</div><div>Date</div>
-      </div>
+      <div class="pt-head"><div>Title</div><div>Author</div><div>Visibility</div><div>Syntax</div><div>Date</div></div>
       <div id="archive-rows"><div class="loading-row">Loading...</div></div>
     </div>
   </div>
@@ -487,10 +263,7 @@ button{cursor:pointer;font-family:var(--f);font-size:12px;border-radius:2px}
   <div class="view" id="view-paste">
     <div class="pv-box">
       <div class="pv-head">
-        <div>
-          <div class="pv-title" id="pv-title">—</div>
-          <div class="pv-meta" id="pv-meta"></div>
-        </div>
+        <div><div class="pv-title" id="pv-title">—</div><div class="pv-meta" id="pv-meta"></div></div>
         <div id="pv-vis" style="flex-shrink:0;margin-top:2px"></div>
       </div>
       <div class="pv-toolbar">
@@ -498,9 +271,7 @@ button{cursor:pointer;font-family:var(--f);font-size:12px;border-radius:2px}
         <button class="btn" onclick="rawView()">Raw</button>
         <button class="btn btn-del" id="pv-del" onclick="deletePaste()" style="display:none">Delete</button>
       </div>
-      <div class="pv-pre-wrap">
-        <pre class="pv-pre" id="pv-pre"></pre>
-      </div>
+      <div class="pv-pre-wrap"><pre class="pv-pre" id="pv-pre"></pre></div>
     </div>
   </div>
 
@@ -509,39 +280,11 @@ button{cursor:pointer;font-family:var(--f);font-size:12px;border-radius:2px}
     <div class="pg-bar"><h2>Create New Paste</h2></div>
     <div class="cr-form">
       <div class="field-row">
-        <div class="field fgrow" style="flex:3">
-          <label>Title</label>
-          <input type="text" id="c-title" placeholder="Untitled Paste" maxlength="120">
-        </div>
-        <div class="field">
-          <label>Visibility</label>
-          <select id="c-vis">
-            <option value="public">Public</option>
-            <option value="unlisted">Unlisted</option>
-            <option value="private">Private</option>
-          </select>
-        </div>
-        <div class="field">
-          <label>Syntax</label>
-          <select id="c-syn">
-            <option value="none">Plain Text</option>
-            <option value="bash">Bash</option>
-            <option value="python">Python</option>
-            <option value="javascript">JavaScript</option>
-            <option value="html">HTML</option>
-            <option value="css">CSS</option>
-            <option value="sql">SQL</option>
-            <option value="json">JSON</option>
-            <option value="markdown">Markdown</option>
-            <option value="php">PHP</option>
-            <option value="c">C / C++</option>
-          </select>
-        </div>
+        <div class="field fgrow" style="flex:3"><label>Title</label><input type="text" id="c-title" placeholder="Untitled Paste" maxlength="120"></div>
+        <div class="field"><label>Visibility</label><select id="c-vis"><option value="public">Public</option><option value="unlisted">Unlisted</option><option value="private">Private</option></select></div>
+        <div class="field"><label>Syntax</label><select id="c-syn"><option value="none">Plain Text</option><option value="bash">Bash</option><option value="python">Python</option><option value="javascript">JavaScript</option><option value="html">HTML</option><option value="css">CSS</option><option value="sql">SQL</option><option value="json">JSON</option><option value="markdown">Markdown</option><option value="php">PHP</option><option value="c">C / C++</option></select></div>
       </div>
-      <div class="field">
-        <label>Content</label>
-        <textarea class="cr-editor" id="c-body" placeholder="Paste your content here..."></textarea>
-      </div>
+      <div class="field"><label>Content</label><textarea class="cr-editor" id="c-body" placeholder="Paste your content here..."></textarea></div>
       <div class="submit-row">
         <button class="btn-accent" onclick="submitPaste()">Submit Paste</button>
         <button class="btn" onclick="go('/')">Cancel</button>
@@ -552,33 +295,26 @@ button{cursor:pointer;font-family:var(--f);font-size:12px;border-radius:2px}
 
   <!-- PROFILE -->
   <div class="view" id="view-profile">
-
     <div class="prof-banner" id="prof-banner">
       <img class="prof-banner-img" id="prof-banner-img" alt="" style="display:none">
       <div class="prof-banner-hint" id="prof-banner-hint">No banner set</div>
-      <div class="prof-banner-edit" onclick="document.getElementById('fi-banner').click()">
-        ✎ &nbsp;Change Banner
-      </div>
+      <div class="prof-banner-edit" onclick="document.getElementById('fi-banner').click()">✎ &nbsp;Change Banner</div>
       <div class="upload-spinner" id="banner-spinner">Uploading…</div>
     </div>
     <input type="file" id="fi-banner" class="hfi" accept="image/png,image/jpeg,image/gif,image/webp" onchange="uploadBanner(this)">
     <input type="file" id="fi-pfp" class="hfi" accept="image/png,image/jpeg,image/gif,image/webp" onchange="uploadPfp(this)">
-
     <div class="prof-card">
       <div class="prof-pfp-row">
         <div class="prof-pfp-wrap" id="prof-pfp-wrap">
           <div class="prof-pfp-ph" id="prof-pfp-ph">?</div>
           <img class="prof-pfp-img" id="prof-pfp-img" alt="" style="display:none">
-          <div class="prof-pfp-edit" onclick="document.getElementById('fi-pfp').click()">
-            ✎<br>Change
-          </div>
+          <div class="prof-pfp-edit" onclick="document.getElementById('fi-pfp').click()">✎<br>Change</div>
           <div class="upload-spinner" id="pfp-spinner">…</div>
         </div>
         <div id="prof-edit-wrap" style="display:none;padding-top:42px">
           <button class="btn" onclick="openEditProfile()">Edit Profile</button>
         </div>
       </div>
-
       <div class="prof-name" id="prof-name">—</div>
       <div class="prof-handle" id="prof-handle">—</div>
       <div class="prof-bio" id="prof-bio"></div>
@@ -587,15 +323,9 @@ button{cursor:pointer;font-family:var(--f);font-size:12px;border-radius:2px}
         <div><strong id="prof-joined">—</strong>Joined</div>
       </div>
     </div>
-
-    <div class="prof-tabs">
-      <div class="ptab on">Pastes</div>
-    </div>
-
+    <div class="prof-tabs"><div class="ptab on">Pastes</div></div>
     <div class="pt-wrap" style="border-top:none;border-radius:0 0 2px 2px">
-      <div class="pt-head" style="grid-template-columns:minmax(0,3fr) 85px 85px 115px">
-        <div>Title</div><div>Visibility</div><div>Syntax</div><div>Date</div>
-      </div>
+      <div class="pt-head" style="grid-template-columns:minmax(0,3fr) 85px 85px 115px"><div>Title</div><div>Visibility</div><div>Syntax</div><div>Date</div></div>
       <div id="prof-rows"><div class="loading-row">Loading...</div></div>
     </div>
   </div>
@@ -604,9 +334,7 @@ button{cursor:pointer;font-family:var(--f);font-size:12px;border-radius:2px}
   <div class="view" id="view-my-pastes">
     <div class="pg-bar"><h2>My Pastes</h2></div>
     <div class="pt-wrap">
-      <div class="pt-head">
-        <div>Title</div><div>Author</div><div>Visibility</div><div>Syntax</div><div>Date</div>
-      </div>
+      <div class="pt-head"><div>Title</div><div>Author</div><div>Visibility</div><div>Syntax</div><div>Date</div></div>
       <div id="my-rows"><div class="loading-row">Loading...</div></div>
     </div>
   </div>
@@ -617,9 +345,9 @@ button{cursor:pointer;font-family:var(--f);font-size:12px;border-radius:2px}
 <div id="aside">
   <div class="aside-hd">Site Stats</div>
   <div class="stat-box">
-    <div class="stat-r"><span class="stat-k">Pastes</span> <span class="stat-v" id="st-pastes">—</span></div>
+    <div class="stat-r"><span class="stat-k">Pastes</span><span class="stat-v" id="st-pastes">—</span></div>
     <div class="stat-r"><span class="stat-k">Members</span><span class="stat-v" id="st-members">—</span></div>
-    <div class="stat-r"><span class="stat-k">Today</span>  <span class="stat-v" id="st-today">—</span></div>
+    <div class="stat-r"><span class="stat-k">Today</span><span class="stat-v" id="st-today">—</span></div>
   </div>
   <div class="aside-hd" style="margin-top:10px">New Members</div>
   <div id="aside-members"></div>
@@ -640,38 +368,17 @@ button{cursor:pointer;font-family:var(--f);font-size:12px;border-radius:2px}
     <div class="msg-s" id="auth-ok"></div>
 
     <div id="auth-login-form">
-      <div class="modal-field">
-        <label>Email</label>
-        <input type="email" id="l-email" placeholder="you@example.com">
-      </div>
-      <div class="modal-field">
-        <label>Password</label>
-        <input type="password" id="l-pass" placeholder="••••••••"
-               onkeydown="if(event.key==='Enter')doLogin()">
-      </div>
+      <div class="modal-field"><label>Email</label><input type="email" id="l-email" placeholder="you@example.com"></div>
+      <div class="modal-field"><label>Password</label><input type="password" id="l-pass" placeholder="••••••••" onkeydown="if(event.key==='Enter')doLogin()"></div>
       <button class="btn-accent" style="width:100%;padding:7px" onclick="doLogin()">Login</button>
     </div>
 
     <div id="auth-reg-form" style="display:none">
-      <div class="modal-field">
-        <label>Username</label>
-        <input type="text" id="r-user" placeholder="cooluser" maxlength="30"
-               oninput="document.getElementById('r-prev').textContent=sanitizeUser(this.value)||'username'">
-      </div>
-      <div class="modal-field">
-        <label>Email</label>
-        <input type="email" id="r-email" placeholder="you@example.com">
-      </div>
-      <div class="modal-field">
-        <label>Password</label>
-        <input type="password" id="r-pass" placeholder="min 6 characters"
-               onkeydown="if(event.key==='Enter')doRegister()">
-      </div>
+      <div class="modal-field"><label>Username</label><input type="text" id="r-user" placeholder="cooluser" maxlength="30" oninput="document.getElementById('r-prev').textContent=sanitizeUser(this.value)||'username'"></div>
+      <div class="modal-field"><label>Email</label><input type="email" id="r-email" placeholder="you@example.com"></div>
+      <div class="modal-field"><label>Password</label><input type="password" id="r-pass" placeholder="min 6 characters" onkeydown="if(event.key==='Enter')doRegister()"></div>
       <button class="btn-accent" style="width:100%;padding:7px" onclick="doRegister()">Create Account</button>
-      <div style="margin-top:9px;font-size:10px;color:var(--text3)">
-        Your profile will be at:
-        <span style="color:var(--accent)">kittybin.lat/users/<span id="r-prev">username</span></span>
-      </div>
+      <div style="margin-top:9px;font-size:10px;color:var(--text3)">Your profile will be at: <span style="color:var(--accent)">kittybin.lat/users/<span id="r-prev">username</span></span></div>
     </div>
   </div>
 </div>
@@ -682,15 +389,8 @@ button{cursor:pointer;font-family:var(--f);font-size:12px;border-radius:2px}
     <button class="modal-x" onclick="closeEP()">✕</button>
     <div class="modal-title">Edit Profile</div>
     <div class="msg-e" id="ep-err"></div>
-    <div class="modal-field">
-      <label>Display Name</label>
-      <input type="text" id="ep-name" placeholder="Your display name" maxlength="40">
-    </div>
-    <div class="modal-field">
-      <label>Bio</label>
-      <textarea id="ep-bio" style="height:72px;resize:vertical"
-                placeholder="Tell people about yourself..."></textarea>
-    </div>
+    <div class="modal-field"><label>Display Name</label><input type="text" id="ep-name" placeholder="Your display name" maxlength="40"></div>
+    <div class="modal-field"><label>Bio</label><textarea id="ep-bio" style="height:72px;resize:vertical" placeholder="Tell people about yourself..."></textarea></div>
     <div class="modal-footer">
       <button class="btn" onclick="closeEP()">Cancel</button>
       <button class="btn-accent" onclick="saveEP()">Save Changes</button>
@@ -727,6 +427,7 @@ async function init() {
   });
 
   renderNav();
+  window.addEventListener('hashchange', route);
   window.addEventListener('popstate', route);
   route();
   loadStats();
@@ -767,13 +468,24 @@ function renderNav() {
 }
 
 /* ============================================================
-   ROUTER
+   ROUTER — HASH BASED (works on GitHub Pages)
+   URLs look like: index.html#/paste/123
 ============================================================ */
-function go(path) { history.pushState({}, '', path); route(); }
-function goMyProfile() { ME?.profile ? go('/users/' + ME.profile.username) : openAuth('login'); }
+function go(path) {
+  if (location.hash === '#' + path) { route(); return; }
+  location.hash = path;
+}
+function goMyProfile() {
+  ME?.profile ? go('/users/' + ME.profile.username) : openAuth('login');
+}
+
+function getPath() {
+  const h = location.hash || '#/';
+  return h.replace(/^#/, '') || '/';
+}
 
 function route() {
-  const path  = location.pathname;
+  const path  = getPath();
   const segs  = path.replace(/^\//, '').split('/').filter(Boolean);
 
   document.querySelectorAll('.sb-a').forEach(a => a.classList.remove('on'));
@@ -1188,8 +900,8 @@ async function doLogin() {
   renderNav();
   toast('Welcome back!', 'ok');
 
-  if (ME?.profile && location.pathname.startsWith('/users/')) {
-    loadProfile(location.pathname.split('/users/')[1]);
+  if (ME?.profile && getPath().startsWith('/users/')) {
+    loadProfile(getPath().split('/users/')[1]);
   }
 }
 
