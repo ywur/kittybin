@@ -7,9 +7,12 @@
 <title>Admin — KittyBin</title>
 <script>
 // apply the saved theme before the page draws
-// black is the default; the ◐ button switches to white
+// black is the default; the other themes are saved in this browser
 document.documentElement.dataset.theme = 'black';
-try { if (localStorage.getItem('kb-theme') === 'white') document.documentElement.dataset.theme = 'white'; } catch (e) {}
+try {
+  const t = localStorage.getItem('kb-theme');
+  if (['white', 'midnight', 'purple', 'crimson'].includes(t)) document.documentElement.dataset.theme = t;
+} catch (e) {}
 </script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
@@ -576,9 +579,11 @@ async function doLogin(e) {
   if (!fail(error)) await start();
 }
 
+// the ◐ button steps through the themes
 function toggleTheme() {
+  const themes = ['black', 'white', 'midnight', 'purple', 'crimson'];
   const root = document.documentElement;
-  const next = root.dataset.theme === 'white' ? 'black' : 'white';
+  const next = themes[(themes.indexOf(root.dataset.theme) + 1) % themes.length];
   root.dataset.theme = next;
   try { localStorage.setItem('kb-theme', next); } catch (e) {}
 }
