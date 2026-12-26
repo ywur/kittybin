@@ -6,9 +6,12 @@
 <title>KittyBin</title>
 <script>
 // apply the saved theme before the page draws
-// black is the default; the ◐ button switches to white
+// black is the default; the other themes are saved in this browser
 document.documentElement.dataset.theme = 'black';
-try { if (localStorage.getItem('kb-theme') === 'white') document.documentElement.dataset.theme = 'white'; } catch (e) {}
+try {
+  const t = localStorage.getItem('kb-theme');
+  if (['white', 'midnight', 'purple', 'crimson'].includes(t)) document.documentElement.dataset.theme = t;
+} catch (e) {}
 </script>
 <script>
 // 404.html sends deep links here as /?p=/users/name; put the real address back
@@ -243,7 +246,7 @@ input[type=checkbox]{accent-color:var(--accent)}
     <button class="btn" onclick="openAuth('login')">Login</button>
     <button class="btn-accent" onclick="openAuth('register')">Register</button>
   </div>
-  <button class="btn" id="theme-btn" onclick="toggleTheme()" title="Change theme" aria-label="Change theme">◐</button>
+  <button class="btn" onclick="openSettings()" title="Settings" aria-label="Settings">⚙ Settings</button>
 </div>
 
 <div id="wrap">
@@ -424,16 +427,6 @@ input[type=checkbox]{accent-color:var(--accent)}
     <div class="msg-e" id="ep-err"></div>
     <div class="modal-field"><label>Display Name</label><input type="text" id="ep-name" placeholder="Your display name" maxlength="40"></div>
     <div class="modal-field"><label>Bio</label><textarea id="ep-bio" style="height:72px;resize:vertical" placeholder="Tell people about yourself..." maxlength="500"></textarea></div>
-    <div class="modal-field"><label>Profile theme (what visitors see)</label>
-      <select id="ep-theme" style="width:100%">
-        <option value="">Default (visitor's choice)</option>
-        <option value="black">All black</option>
-        <option value="white">White</option>
-        <option value="midnight">Midnight blue</option>
-        <option value="purple">Purple</option>
-        <option value="crimson">Crimson</option>
-      </select>
-    </div>
     <div class="modal-footer">
       <button class="btn" onclick="closeEP()">Cancel</button>
       <button class="btn-accent" onclick="saveEP()">Save Changes</button>
@@ -447,6 +440,42 @@ input[type=checkbox]{accent-color:var(--accent)}
     <div class="modal-title">Switch Account</div>
     <div id="sw-list"></div>
     <div class="modal-footer"><button class="btn-accent" onclick="addAccount()">+ Add account</button></div>
+  </div>
+</div>
+
+<div class="modal-bg hidden" id="st-modal">
+  <div class="modal">
+    <button class="modal-x" onclick="closeSettings()">✕</button>
+    <div class="modal-title">Settings</div>
+    <div class="modal-field"><label>Your theme (only you see this)</label>
+      <select id="set-theme" style="width:100%" onchange="setSiteTheme(this.value)">
+        <option value="black">All black</option>
+        <option value="white">White</option>
+        <option value="midnight">Midnight blue</option>
+        <option value="purple">Purple</option>
+        <option value="crimson">Crimson</option>
+      </select>
+    </div>
+    <div class="modal-field">
+      <label style="cursor:pointer"><input type="checkbox" id="set-others" style="width:auto;vertical-align:middle" onchange="setProfileThemes(this.checked)"> Show people's profile themes</label>
+    </div>
+    <div id="set-account">
+      <div class="modal-field"><label>Profile theme (what visitors see)</label>
+        <select id="set-profile" style="width:100%" onchange="saveProfileTheme(this.value)">
+          <option value="">Default (visitor's choice)</option>
+          <option value="black">All black</option>
+          <option value="white">White</option>
+          <option value="midnight">Midnight blue</option>
+          <option value="purple">Purple</option>
+          <option value="crimson">Crimson</option>
+        </select>
+      </div>
+      <div class="modal-field"><label>New password</label><input type="password" id="set-pass" placeholder="min 6 characters" autocomplete="new-password"></div>
+      <div class="modal-footer">
+        <button class="btn" onclick="closeSettings();openEditProfile()">Edit name and bio</button>
+        <button class="btn-accent" onclick="changePassword()">Change password</button>
+      </div>
+    </div>
   </div>
 </div>
 
@@ -569,11 +598,49 @@ document.addEventListener('click', e => {
 });
 
 // a profile's theme applies only while that profile is open
-const PROFILE_THEMES = ['black', 'white', 'midnight', 'purple', 'crimson'];
+const THEMES = ['black', 'white', 'midnight', 'purple', 'crimson'];
+let _profileTheme = '';
+function readSetting(key) { try { return localStorage.getItem(key); } catch (e) { return null; } }
+function writeSetting(key, value) { try { localStorage.setItem(key, value); } catch (e) {} }
+function siteTheme() {
+  const t = readSetting('kb-theme');
+  return THEMES.includes(t) ? t : 'black';
+}
 function applyTheme(profileTheme) {
-  let mine = 'black';
-  try { if (localStorage.getItem('kb-theme') === 'white') mine = 'white'; } catch (e) {}
-  document.documentElement.dataset.theme = PROFILE_THEMES.includes(profileTheme) ? profileTheme : mine;
+  _profileTheme = THEMES.includes(profileTheme) ? profileTheme : '';
+  const show = readSetting('kb-profile-themes') !== 'off';
+  document.documentElement.dataset.theme = (show && _profileTheme) || siteTheme();
+}
+
+/* ---------- SETTINGS ---------- */
+function openSettings() {
+  document.getElementById('set-theme').value = siteTheme();
+  document.getElementById('set-others').checked = readSetting('kb-profile-themes') !== 'off';
+  document.getElementById('set-account').style.display = ME?.profile ? 'block' : 'none';
+  document.getElementById('set-profile').value = ME?.profile?.theme || '';
+  document.getElementById('set-pass').value = '';
+  document.getElementById('st-modal').classList.remove('hidden');
+}
+function closeSettings() { document.getElementById('st-modal').classList.add('hidden'); }
+function setSiteTheme(theme) { writeSetting('kb-theme', theme); applyTheme(_profileTheme); }
+function setProfileThemes(on) { writeSetting('kb-profile-themes', on ? 'on' : 'off'); applyTheme(_profileTheme); }
+
+async function saveProfileTheme(theme) {
+  if (!ME?.profile) return;
+  const {error} = await sb.from('profiles').update({theme}).eq('id', ME.id);
+  if (error) { toast('Could not save: ' + error.message, 'bad'); return; }
+  ME.profile.theme = theme;
+  if (decodeURIComponent(getPath()) === '/users/' + ME.profile.username) applyTheme(theme);
+  toast('Profile theme saved', 'ok');
+}
+
+async function changePassword() {
+  const input = document.getElementById('set-pass');
+  if (input.value.length < 6) { toast('Password must be at least 6 characters', 'bad'); return; }
+  const {error} = await sb.auth.updateUser({password: input.value});
+  if (error) { toast(error.message, 'bad'); return; }
+  input.value = '';
+  toast('Password changed', 'ok');
 }
 
 function route() {
@@ -1060,7 +1127,6 @@ function openEditProfile() {
   if (!ME?.profile) return;
   document.getElementById('ep-name').value = ME.profile.display_name || '';
   document.getElementById('ep-bio').value  = ME.profile.bio || '';
-  document.getElementById('ep-theme').value = ME.profile.theme || '';
   document.getElementById('ep-err').classList.remove('show');
   document.getElementById('ep-modal').classList.remove('hidden');
 }
@@ -1069,17 +1135,12 @@ async function saveEP() {
   const name  = document.getElementById('ep-name').value.trim();
   const bio   = document.getElementById('ep-bio').value.trim();
   const errEl = document.getElementById('ep-err');
-  const theme = document.getElementById('ep-theme').value;
-  const changes = {display_name: name || ME.profile.username, bio};
-  if (theme !== (ME.profile.theme || '')) changes.theme = theme;
   const {error} = await sb.from('profiles')
-    .update(changes)
+    .update({display_name: name || ME.profile.username, bio})
     .eq('id', ME.id);
   if (error) { errEl.textContent = error.message; errEl.classList.add('show'); return; }
   ME.profile.display_name = name || ME.profile.username;
   ME.profile.bio          = bio;
-  ME.profile.theme        = theme;
-  applyTheme(theme);
   document.getElementById('prof-name').textContent = ME.profile.display_name;
   document.getElementById('prof-bio').textContent  = bio;
   closeEP();
@@ -1262,12 +1323,6 @@ async function loadAsideMembers() {
 /* ============================================================
    UTILS
 ============================================================ */
-function toggleTheme() {
-  const root = document.documentElement;
-  const next = root.dataset.theme === 'white' ? 'black' : 'white';
-  root.dataset.theme = next;
-  try { localStorage.setItem('kb-theme', next); } catch (e) {}
-}
 function sanitizeUser(s) { return (s || '').trim().toLowerCase().replace(/[^a-z0-9_-]/g, ''); }
 function escH(s) { return String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
 function ago(iso) {
@@ -1295,6 +1350,7 @@ function toast(msg, type) {
 
 document.getElementById('auth-modal').addEventListener('click', e => { if (e.target === e.currentTarget) closeAuth(); });
 document.getElementById('ep-modal').addEventListener('click', e => { if (e.target === e.currentTarget) closeEP(); });
+document.getElementById('st-modal').addEventListener('click', e => { if (e.target === e.currentTarget) closeSettings(); });
 document.getElementById('sw-modal').addEventListener('click', e => { if (e.target === e.currentTarget) closeSwitch(); });
 
 init();
