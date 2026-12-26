@@ -6,9 +6,9 @@
 <title>KittyBin</title>
 <script>
 // apply the saved theme before the page draws
-// all black is the default; the ◐ button can switch to gold
-document.documentElement.dataset.theme = 'mono';
-try { if (localStorage.getItem('kb-theme') === 'gold') delete document.documentElement.dataset.theme; } catch (e) {}
+// black is the default; the ◐ button switches to white
+document.documentElement.dataset.theme = 'black';
+try { if (localStorage.getItem('kb-theme') === 'white') document.documentElement.dataset.theme = 'white'; } catch (e) {}
 </script>
 <script>
 // 404.html sends deep links here as /?p=/users/name; put the real address back
@@ -20,14 +20,7 @@ try { if (localStorage.getItem('kb-theme') === 'gold') delete document.documentE
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
-:root{
-  --bg:#0f0f0f;--bg2:#161616;--bg3:#1c1c1c;--bg4:#232323;
-  --border:#2a2a2a;--border2:#363636;
-  --accent:#d4a843;--accent-h:#e2b84e;
-  --text:#c9c9c9;--text2:#888;--text3:#505050;
-  --red:#c04040;--green:#3d9960;--blue:#4482b0;
-  --f:'Verdana',Geneva,Tahoma,sans-serif;
-}
+:root{--f:'Verdana',Geneva,Tahoma,sans-serif;}
 body{background:var(--bg);color:var(--text);font-family:var(--f);font-size:13px;min-height:100vh;line-height:1.4}
 a{color:var(--accent);text-decoration:none;cursor:pointer}
 a:hover{color:var(--accent-h);text-decoration:underline}
@@ -203,21 +196,36 @@ button{cursor:pointer;font-family:var(--f);font-size:12px;border-radius:2px}
   .tnav{order:3;flex-basis:100%;border-top:1px solid var(--border)}
 }
 
-/* black and white theme (uploaded pictures keep their colours) */
-:root[data-theme=mono]{
-  --bg:#000;--bg2:#000;--bg3:#000;--bg4:#000;
-  --border:#333;--border2:#555;
-  --accent:#fff;--accent-h:#fff;
-  --text:#fff;--text2:#fff;--text3:#fff;
-  --red:#fff;--green:#fff;--blue:#fff;
+/* ---------- THEMES (uploaded pictures keep their colours) ---------- */
+:root,:root[data-theme=black]{
+  --bg:#000;--bg2:#0a0a0a;--bg3:#111;--bg4:#1a1a1a;
+  --border:#262626;--border2:#404040;
+  --accent:#fff;--accent-h:#fff;--on-accent:#000;--hover:rgba(255,255,255,.08);
+  --text:#fff;--text2:#e6e6e6;--text3:#bdbdbd;
+  --red:#fff;--green:#fff;--blue:#fff;color-scheme:dark;
 }
-[data-theme=mono] ::placeholder{color:#888}
-[data-theme=mono] .pt-row:hover,[data-theme=mono] .user-card:hover,[data-theme=mono] .adm-list a.on{background:#1a1a1a}
-[data-theme=mono] .sb-a.on{background:rgba(255,255,255,.07)}
-[data-theme=mono] .v-pub,[data-theme=mono] .v-pri,[data-theme=mono] .v-unl,
-[data-theme=mono] .msg-e,[data-theme=mono] .msg-s,[data-theme=mono] #toast{background:#000;color:#fff;border-color:#555}
-[data-theme=mono] svg.badge{filter:brightness(0) invert(1)}
-[data-theme=mono] input[type=checkbox]{filter:grayscale(1)}
+:root[data-theme=white]{
+  --bg:#fff;--bg2:#fff;--bg3:#f4f4f4;--bg4:#eaeaea;
+  --border:#ddd;--border2:#bbb;
+  --accent:#000;--accent-h:#000;--on-accent:#fff;--hover:rgba(0,0,0,.06);
+  --text:#000;--text2:#1f1f1f;--text3:#4d4d4d;
+  --red:#000;--green:#000;--blue:#000;color-scheme:light;
+}
+:root[data-theme=midnight]{--bg:#050a18;--bg2:#0a1226;--bg3:#101a33;--bg4:#172442;--border:#1f2e52;--border2:#33477a;--accent:#8ab4ff;--accent-h:#b3ceff}
+:root[data-theme=purple]{--bg:#0d0614;--bg2:#150a21;--bg3:#1e0f2e;--bg4:#28153d;--border:#35204d;--border2:#543578;--accent:#c79bff;--accent-h:#dcc0ff}
+:root[data-theme=crimson]{--bg:#100305;--bg2:#1a0609;--bg3:#24090e;--bg4:#300d13;--border:#421319;--border2:#6b222b;--accent:#ff7b86;--accent-h:#ffa6ad}
+
+.btn:hover{border-color:var(--accent)}
+.btn-accent{color:var(--on-accent)}
+.btn-accent:hover{opacity:.85}
+.btn,.btn-accent,input,select,textarea{border-radius:6px}
+.pt-wrap,.pv-box,.stat-box,.user-card,.modal,.adm-box{border-radius:8px}
+.tnav-link:hover,.pt-row:hover,.user-card:hover,.ln:hover,.sb-a:hover,.sb-a.on,.adm-list a.on{background:var(--hover)}
+.v-pub,.v-pri,.v-unl,.msg-e,.msg-s,#toast,#toast.ok,#toast.bad{background:var(--bg3);color:var(--text);border-color:var(--border2)}
+::placeholder{color:var(--text3);opacity:.7}
+svg.badge{filter:brightness(0) invert(1)}
+[data-theme=white] svg.badge{filter:brightness(0)}
+input[type=checkbox]{accent-color:var(--accent)}
 </style>
 </head>
 <body>
@@ -416,6 +424,16 @@ button{cursor:pointer;font-family:var(--f);font-size:12px;border-radius:2px}
     <div class="msg-e" id="ep-err"></div>
     <div class="modal-field"><label>Display Name</label><input type="text" id="ep-name" placeholder="Your display name" maxlength="40"></div>
     <div class="modal-field"><label>Bio</label><textarea id="ep-bio" style="height:72px;resize:vertical" placeholder="Tell people about yourself..." maxlength="500"></textarea></div>
+    <div class="modal-field"><label>Profile theme (what visitors see)</label>
+      <select id="ep-theme" style="width:100%">
+        <option value="">Default (visitor's choice)</option>
+        <option value="black">All black</option>
+        <option value="white">White</option>
+        <option value="midnight">Midnight blue</option>
+        <option value="purple">Purple</option>
+        <option value="crimson">Crimson</option>
+      </select>
+    </div>
     <div class="modal-footer">
       <button class="btn" onclick="closeEP()">Cancel</button>
       <button class="btn-accent" onclick="saveEP()">Save Changes</button>
@@ -550,7 +568,16 @@ document.addEventListener('click', e => {
   go(a.getAttribute('href'));
 });
 
+// a profile's theme applies only while that profile is open
+const PROFILE_THEMES = ['black', 'white', 'midnight', 'purple', 'crimson'];
+function applyTheme(profileTheme) {
+  let mine = 'black';
+  try { if (localStorage.getItem('kb-theme') === 'white') mine = 'white'; } catch (e) {}
+  document.documentElement.dataset.theme = PROFILE_THEMES.includes(profileTheme) ? profileTheme : mine;
+}
+
 function route() {
+  applyTheme();
   const path  = getPath();
   const segs  = path.replace(/^\//, '').split('/').filter(Boolean);
 
@@ -824,6 +851,9 @@ async function loadProfile(username) {
     return;
   }
 
+  // skip if the visitor has already moved to another page
+  if (getPath() === '/users/' + username || decodeURIComponent(getPath()) === '/users/' + username) applyTheme(prof.theme);
+
   document.getElementById('prof-name').textContent   = prof.display_name || prof.username;
   document.getElementById('prof-handle').textContent = 'kittybin.lat/users/' + prof.username;
   document.getElementById('prof-bio').textContent    = prof.bio || '';
@@ -1030,6 +1060,7 @@ function openEditProfile() {
   if (!ME?.profile) return;
   document.getElementById('ep-name').value = ME.profile.display_name || '';
   document.getElementById('ep-bio').value  = ME.profile.bio || '';
+  document.getElementById('ep-theme').value = ME.profile.theme || '';
   document.getElementById('ep-err').classList.remove('show');
   document.getElementById('ep-modal').classList.remove('hidden');
 }
@@ -1038,12 +1069,17 @@ async function saveEP() {
   const name  = document.getElementById('ep-name').value.trim();
   const bio   = document.getElementById('ep-bio').value.trim();
   const errEl = document.getElementById('ep-err');
+  const theme = document.getElementById('ep-theme').value;
+  const changes = {display_name: name || ME.profile.username, bio};
+  if (theme !== (ME.profile.theme || '')) changes.theme = theme;
   const {error} = await sb.from('profiles')
-    .update({display_name: name || ME.profile.username, bio})
+    .update(changes)
     .eq('id', ME.id);
   if (error) { errEl.textContent = error.message; errEl.classList.add('show'); return; }
   ME.profile.display_name = name || ME.profile.username;
   ME.profile.bio          = bio;
+  ME.profile.theme        = theme;
+  applyTheme(theme);
   document.getElementById('prof-name').textContent = ME.profile.display_name;
   document.getElementById('prof-bio').textContent  = bio;
   closeEP();
@@ -1228,9 +1264,9 @@ async function loadAsideMembers() {
 ============================================================ */
 function toggleTheme() {
   const root = document.documentElement;
-  const mono = root.dataset.theme !== 'mono';
-  if (mono) root.dataset.theme = 'mono'; else delete root.dataset.theme;
-  try { localStorage.setItem('kb-theme', mono ? 'mono' : 'gold'); } catch (e) {}
+  const next = root.dataset.theme === 'white' ? 'black' : 'white';
+  root.dataset.theme = next;
+  try { localStorage.setItem('kb-theme', next); } catch (e) {}
 }
 function sanitizeUser(s) { return (s || '').trim().toLowerCase().replace(/[^a-z0-9_-]/g, ''); }
 function escH(s) { return String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
