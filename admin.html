@@ -357,7 +357,8 @@ function badgeHtml(list) {
 ============================================================ */
 let _admUsers = [], _admBadges = [], _admSel = null, _admHas = [];
 const el = id => document.getElementById(id);
-function fail(error) { if (error) toast(error.message, 'bad'); return !!error; }
+let _lastError = '';
+function fail(error) { if (error) { _lastError = error.message; toast(error.message, 'bad'); } return !!error; }
 
 async function loadAdmin() {
   _admUsers = (await fetchAll('profiles', '*', 'username', 'id')) || [];
@@ -486,7 +487,7 @@ async function adminAddBadge() {
   const typed = files.length === 1 ? el('b-name').value.trim() : '';
   const taken = new Set(_admBadges.map(b => b.id));
   const button = el('b-add');
-  const failed = [];
+  const failed = [];  // "reason: file name"
   let added = 0;
   button.disabled = true;
 
@@ -501,9 +502,9 @@ async function adminAddBadge() {
     for (let i = 2; taken.has(id); i++) id = `${base}-${i}`;
 
     const url = await uploadMedia(file, `badges/${id}.${fileExt(file)}`);
-    if (!url) { failed.push(file.name); continue; }
+    if (!url) { failed.push(`${_lastError}: ${file.name}`); continue; }
     const {error} = await sb.from('badges').insert({id, name: name || id, image_url: url});
-    if (fail(error)) { failed.push(file.name); continue; }
+    if (fail(error)) { failed.push(`${_lastError}: ${file.name}`); continue; }
     taken.add(id);
     added++;
   }
@@ -518,7 +519,7 @@ async function adminAddBadge() {
   document.querySelectorAll('#a-badges input').forEach(i => i.checked = ticked.includes(i.value));
 
   toast(`Added ${added} of ${files.length} badges`, failed.length ? 'bad' : 'ok');
-  if (failed.length) alert('These did not upload:\n' + failed.join('\n'));
+  if (failed.length) alert('These did not upload (reason first):\n' + failed.join('\n'));
 }
 
 async function adminRemoveBadge(id) {
