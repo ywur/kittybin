@@ -290,6 +290,7 @@ button{cursor:pointer;font-family:var(--f);font-size:12px;border-radius:2px}
       <div class="pv-toolbar">
         <button class="btn" onclick="copyRaw()">Copy</button>
         <button class="btn" onclick="rawView()">Raw</button>
+        <button class="btn" id="pv-admin" onclick="toggleAdminPaste()" style="display:none"></button>
         <button class="btn btn-del" id="pv-del" onclick="deletePaste()" style="display:none">Delete</button>
       </div>
       <div class="pv-pre-wrap"><pre class="pv-pre" id="pv-pre"></pre></div>
@@ -308,6 +309,7 @@ button{cursor:pointer;font-family:var(--f);font-size:12px;border-radius:2px}
       <div class="submit-row">
         <button class="btn-accent" onclick="submitPaste()">Submit Paste</button>
         <button class="btn" onclick="go('/')">Cancel</button>
+        <label class="admin-only" style="display:none;font-size:11px;cursor:pointer"><input type="checkbox" id="c-admin" style="vertical-align:middle"> Admin paste (public, stays on top)</label>
         <span class="err-msg" id="c-err"></span>
       </div>
     </div>
@@ -586,27 +588,35 @@ function activateSb(id) { document.getElementById(id)?.classList.add('on'); }
 /* ============================================================
    PASTE TABLES
 ============================================================ */
-async function loadFeed() {
-  setRows('feed-rows', null);
-  const {data, error} = await sb.from('pastes')
+// Admin pastes are listed in their own table, which only admins can write to
+async function fetchAdminPastes() {
+  const {data: marks, error} = await sb.from('admin_pastes').select('paste_id')
+    .order('created_at', {ascending: false}).limit(50);
+  if (error || !marks.length) return [];
+  const {data} = await sb.from('pastes')
     .select('id,title,visibility,syntax,created_at,author_username')
+    .in('id', marks.map(m => m.paste_id))
     .eq('visibility', 'public')
-    .order('created_at', {ascending: false})
-    .limit(60);
-  if (error) { setRows('feed-rows', []); return; }
-  setRows('feed-rows', data);
+    .order('created_at', {ascending: false});
+  return (data || []).map(p => ({...p, isAdminPaste: true}));
 }
 
-async function loadArchive() {
-  setRows('archive-rows', null);
-  const {data, error} = await sb.from('pastes')
-    .select('id,title,visibility,syntax,created_at,author_username')
-    .eq('visibility', 'public')
-    .order('created_at', {ascending: false})
-    .limit(500);
-  if (error) { setRows('archive-rows', []); return; }
-  setRows('archive-rows', data);
+// public pastes with the admin pastes above them
+async function loadPublic(containerId, limit) {
+  setRows(containerId, null);
+  const [pinned, {data, error}] = await Promise.all([
+    fetchAdminPastes(),
+    sb.from('pastes')
+      .select('id,title,visibility,syntax,created_at,author_username')
+      .eq('visibility', 'public')
+      .order('created_at', {ascending: false})
+      .limit(limit),
+  ]);
+  const top = new Set(pinned.map(p => p.id));
+  setRows(containerId, pinned.concat((error ? [] : data).filter(p => !top.has(p.id))));
 }
+const loadFeed    = () => loadPublic('feed-rows', 60);
+const loadArchive = () => loadPublic('archive-rows', 500);
 
 async function loadMyPastes() {
   if (!ME) {
@@ -629,7 +639,7 @@ function setRows(containerId, rows) {
   if (!rows.length) { el.innerHTML = '<div class="empty-s">No pastes found.</div>'; return; }
   el.innerHTML = rows.map(p => `
     <div class="pt-row" onclick="go('/paste/${p.id}')">
-      <div class="pt-title">${escH(p.title || 'Untitled')}</div>
+      <div class="pt-title">${p.isAdminPaste ? ADMIN_TAG : ''}${escH(p.title || 'Untitled')}</div>
       <div class="pt-author">
         ${p.author_username
           ? `<a onclick="event.stopPropagation();go('/users/${escH(p.author_username)}')">${escH(p.author_username)}</a>`
@@ -640,6 +650,8 @@ function setRows(containerId, rows) {
       <div class="pt-date">${ago(p.created_at)}</div>
     </div>`).join('');
 }
+
+const ADMIN_TAG = '<span class="vis" style="border:1px solid var(--accent);color:var(--accent);margin-right:7px">ADMIN</span>';
 
 function visClass(v) {
   return v === 'public' ? 'v-pub' : v === 'private' ? 'v-pri' : 'v-unl';
@@ -655,6 +667,7 @@ async function loadPaste(id) {
   document.getElementById('pv-pre').innerHTML    = '';
   document.getElementById('pv-vis').innerHTML    = '';
   document.getElementById('pv-del').style.display = 'none';
+  document.getElementById('pv-admin').style.display = 'none';
 
   const {data, error} = await sb.rpc('get_paste', {p_id: id}).maybeSingle();
 
@@ -676,6 +689,8 @@ async function loadPaste(id) {
   document.getElementById('pv-meta').innerHTML =
     `By ${authPart} &nbsp;·&nbsp; ${fmtDate(data.created_at)} &nbsp;·&nbsp; ${data.syntax !== 'none' ? escH(data.syntax) : 'Plain Text'}`;
 
+  showAdminMark(data);
+
   // author's badges next to their name
   if (data.user_id) {
     sb.from('user_badges').select('badges(*)').eq('user_id', data.user_id).then(({data: owned}) => {
@@ -691,6 +706,30 @@ async function loadPaste(id) {
     (_rawContent).split('\n')
       .map(l => `<span class="ln">${escH(l) || ' '}</span>`)
       .join('');
+}
+
+async function showAdminMark(paste) {
+  const {data, error} = await sb.from('admin_pastes').select('paste_id').eq('paste_id', String(paste.id)).maybeSingle();
+  if (error || _curPaste?.id !== paste.id) return;
+  const marked = !!data;
+  _curPaste.isAdminPaste = marked;
+  if (marked) document.getElementById('pv-title').innerHTML = ADMIN_TAG + escH(paste.title || 'Untitled');
+  else document.getElementById('pv-title').textContent = paste.title || 'Untitled';
+  const button = document.getElementById('pv-admin');
+  button.textContent = marked ? 'Remove admin paste' : 'Make admin paste';
+  button.style.display = ME?.isAdmin && (marked || paste.visibility === 'public') ? '' : 'none';
+}
+
+async function toggleAdminPaste() {
+  const paste = _curPaste;
+  if (!paste || !ME?.isAdmin) return;
+  const table = sb.from('admin_pastes');
+  const {error} = paste.isAdminPaste
+    ? await table.delete().eq('paste_id', String(paste.id))
+    : await table.insert({paste_id: String(paste.id)});
+  if (error) { toast('Failed: ' + error.message, 'bad'); return; }
+  toast(paste.isAdminPaste ? 'Removed from the top' : 'Now an admin paste', 'ok');
+  showAdminMark(paste);
 }
 
 function copyRaw() {
@@ -717,7 +756,8 @@ async function deletePaste() {
 async function submitPaste() {
   const title   = document.getElementById('c-title').value.trim() || 'Untitled';
   const content = document.getElementById('c-body').value;
-  const vis     = document.getElementById('c-vis').value;
+  const asAdmin = !!ME?.isAdmin && document.getElementById('c-admin').checked;
+  const vis     = asAdmin ? 'public' : document.getElementById('c-vis').value;
   const syn     = document.getElementById('c-syn').value;
   const errEl   = document.getElementById('c-err');
 
@@ -740,7 +780,10 @@ async function submitPaste() {
 
   document.getElementById('c-title').value = '';
   document.getElementById('c-body').value  = '';
-  toast('Paste created!', 'ok');
+  document.getElementById('c-admin').checked = false;
+  const markErr = asAdmin ? (await sb.from('admin_pastes').insert({paste_id: String(newId)})).error : null;
+  if (markErr) toast('Paste created, but not as admin paste: ' + markErr.message, 'bad');
+  else toast('Paste created!', 'ok');
   go('/paste/' + newId);
 }
 
